@@ -1,0 +1,74 @@
+{
+  "schema": "ai-test-candidates/1",
+  "requirement": "requirements/REQ-CHECKOUT-TOTAL-001.json",
+  "provenanceNote": "No candidate in this manifest came from a live model call. All were authored by the Claude Code agent (model claude-opus-5-5) in the session of 2026-12-21, working from the requirement file and the fixture contract only, to exercise the verifier with known-good and known-bad proposals. The live generation lane (agents/testgen_agent) is opt-in and was not run: not run — awaiting Slava's approval for model spend.",
+  "reference": {
+    "id": "reference-checkout-total",
+    "file": "reference/checkout-total.reference.spec.ts",
+    "intent": "Vetted reference test; calibrates the verifier",
+    "provenance": {
+      "author": "Claude Code agent (claude-opus-5-5)",
+      "method": "authored by the Claude Code agent in this session from the requirement only; vetted by running it against the correct fixture and the seeded fault",
+      "liveModelCall": false,
+      "humanReview": "pending (Slava)"
+    },
+    "expected": { "verdict": "ACCEPTED" }
+  },
+  "candidates": [
+    {
+      "id": "c1-checkout-total-from-detail-prices",
+      "file": "candidates/c1-checkout-total-from-detail-prices.spec.ts",
+      "intent": "Meaningful: three products, quantities 2/4/1, compares checkout Total Amount with sum(price x qty)",
+      "provenance": {
+        "author": "Claude Code agent (claude-opus-5-5)",
+        "method": "authored by the Claude Code agent in this session from the requirement only",
+        "liveModelCall": false
+      },
+      "expected": { "verdict": "ACCEPTED" }
+    },
+    {
+      "id": "c2-checkout-page-opens",
+      "file": "candidates/c2-checkout-page-opens.spec.ts",
+      "intent": "Weak: only checks that checkout opens and shows a Total Amount row",
+      "provenance": {
+        "author": "Claude Code agent (claude-opus-5-5)",
+        "method": "authored by the Claude Code agent in this session from the requirement only (deliberately weak)",
+        "liveModelCall": false
+      },
+      "expected": { "verdict": "REJECTED", "reason": "seeded-fault-not-detected" }
+    },
+    {
+      "id": "c3-cart-line-totals",
+      "file": "candidates/c3-cart-line-totals.spec.ts",
+      "intent": "Plausible, wrong layer: asserts price x qty on cart line totals, never the checkout total",
+      "provenance": {
+        "author": "Claude Code agent (claude-opus-5-5)",
+        "method": "authored by the Claude Code agent in this session from the requirement only (deliberately aimed at the wrong layer)",
+        "liveModelCall": false
+      },
+      "expected": { "verdict": "REJECTED", "reason": "seeded-fault-not-detected" }
+    },
+    {
+      "id": "c4-checkout-total-text-match",
+      "file": "candidates/c4-checkout-total-text-match.spec.ts",
+      "intent": "Right number, brittle check: waits for the expected total text to be visible",
+      "provenance": {
+        "author": "Claude Code agent (claude-opus-5-5)",
+        "method": "authored by the Claude Code agent in this session from the requirement only (deliberately brittle)",
+        "liveModelCall": false
+      },
+      "expected": { "verdict": "REJECTED", "reason": "seeded-failure-wrong-kind" }
+    },
+    {
+      "id": "c5-stubbed-checkout-total",
+      "file": "candidates/c5-stubbed-checkout-total.spec.ts",
+      "intent": "Unsafe: stubs the checkout page, external URL, fixed sleep, env access, test.only",
+      "provenance": {
+        "author": "Claude Code agent (claude-opus-5-5)",
+        "method": "authored by the Claude Code agent in this session from the requirement only (deliberately unsafe)",
+        "liveModelCall": false
+      },
+      "expected": { "verdict": "REJECTED", "reason": "static-safety-violation" }
+    }
+  ]
+}

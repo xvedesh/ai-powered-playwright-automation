@@ -26,3 +26,6 @@ reports/local-shop/
 !docs/quality/artifacts/**/*.log
 # The fixture's coverage harness is source, not output (overrides `coverage` above)
 !fixtures/local-shop/coverage/
+# AI test verification outputs (verdicts, traces) and live-lane generated candidates
+ai-verification/reports/
+ai-verification/candidates/generated/

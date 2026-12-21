@@ -13,6 +13,12 @@ import path from 'node:path';
 
 import { REPO_ROOT, runPlaywright } from './lib/playwright-runner.mjs';
 
+const [major = 0, minor = 0] = process.versions.node.split('.').map(Number);
+if (major < 22 || (major === 22 && minor < 5)) {
+  console.error(`[coverage] needs Node >= 22.5 for --test-coverage-include (found ${process.version}); the rest of the repo works on Node >= 18.`);
+  process.exit(2);
+}
+
 const dir = path.join(REPO_ROOT, 'artifacts', 'local-shop', 'coverage');
 rmSync(dir, { recursive: true, force: true });
 mkdirSync(dir, { recursive: true });

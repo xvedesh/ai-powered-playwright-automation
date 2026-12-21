@@ -1,6 +1,7 @@
 name: CI
 
 # Offline lane: deterministic, self-contained (local shop fixture), no secrets, no model calls.
+# The live test-generation lane (agents/testgen_agent) is never run in CI: it refuses when CI is set.
 # External lane: the original third-party practice-site suite, manual opt-in only.
 
 on:
@@ -61,11 +62,12 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Python analyzer - venv, smoke test, unit tests
+      - name: Python agents - venv, analyzer smoke + unit tests, test-generation gate tests
         run: |
           npm run python:setup
           npm run analyzer:test
           npm run analyzer:unit
+          npm run testgen:unit
 
       - name: External suite inventory (list only, no network)
         run: npm run test:external:list
@@ -79,6 +81,15 @@ jobs:
       - name: Fixture line/branch coverage (Node built-in V8 coverage)
         run: npm run test:local:coverage
 
+      - name: AI test verifier - unit tests
+        run: npm run verify:unit
+
+      - name: AI test verifier - checked-in candidates must get their expected verdicts
+        run: npm run verify:ai-tests
+
+      - name: Live test-generation lane - dry run only (no key, no model call)
+        run: npm run testgen:dry-run
+
       - name: Upload offline lane reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -87,6 +98,7 @@ jobs:
           path: |
             artifacts/local-shop/
             test-results/
+            ai-verification/reports/
           if-no-files-found: warn
           retention-days: 14
 

@@ -57,7 +57,13 @@ export function extractExpectedReceived(message) {
     return line ? line.replace(pattern, '').trim() : null;
   };
   const expected = pick(/^\s*Expected(?: \w+)?:\s?/);
-  const received = pick(/^\s*Received(?: \w+)?:\s?/);
+  let received = pick(/^\s*Received(?: \w+)?:\s?/);
+  // Locator assertions on a missing element print "Error: element(s) not found" instead of a
+  // Received line (Playwright >= 1.5x); report that explicitly, with the timeout it waited.
+  if (received === null && lines.some((line) => /element\(s\) not found/.test(line))) {
+    const timeout = pick(/^\s*Timeout:\s?/);
+    received = `<element(s) not found>${timeout ? ` after ${timeout}` : ''}`;
+  }
   // toEqual / toMatchObject diffs: keep the changed lines only.
   const diff = lines
     .filter((line) => /^[-+] {2,}\S/.test(line) || /^[-+]\s{4,}"/.test(line))
