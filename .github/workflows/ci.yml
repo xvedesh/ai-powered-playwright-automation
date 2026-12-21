@@ -35,7 +35,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        # ubuntu-24.04 is pinned: ubuntu-latest now resolves to 26.04, where the pinned Playwright
+        # cannot install Chromium ("Playwright does not support chromium on ubuntu26.04-x64").
+        os: [ubuntu-24.04, windows-latest]
     steps:
       - uses: actions/checkout@v4
 
@@ -109,7 +111,7 @@ jobs:
     # environment untrusted generated candidates need. Dependencies are installed on the host
     # first; the image is pulled by CI (it is never pulled in local development).
     name: AI test verifier in a network-less container
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -145,7 +147,7 @@ jobs:
   external:
     name: External practice-site suite (opt-in)
     if: github.event_name == 'workflow_dispatch' && inputs.run_external_suite
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

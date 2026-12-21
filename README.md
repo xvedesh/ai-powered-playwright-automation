@@ -403,7 +403,7 @@ The framework is designed for CI-first execution, artifact traceability, and fas
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — added and validated locally (YAML parsed, every step's command run on Windows); not yet run on GitHub.
 
-- `offline` job, matrix `ubuntu-latest` + `windows-latest`: `npm ci`, Chromium install, typecheck, Python agents (venv, analyzer smoke + unit tests, live-lane gate tests), external suite `--list`, `test:local`, `test:local:faults`, `test:local:coverage`, `verify:unit`, `verify:ai-tests`, `testgen:dry-run`; uploads the Playwright reports, traces and verdicts as artifacts even on failure. No secrets are referenced and `FAILURE_ANALYZER_USE_OPENAI=false`.
+- `offline` job, matrix `ubuntu-24.04` + `windows-latest` (Ubuntu pinned: `ubuntu-latest` is 26.04, where the pinned Playwright cannot install Chromium): `npm ci`, Chromium install, typecheck, Python agents (venv, analyzer smoke + unit tests, live-lane gate tests), external suite `--list`, `test:local`, `test:local:faults`, `test:local:coverage`, `verify:unit`, `verify:ai-tests`, `testgen:dry-run`; uploads the Playwright reports, traces and verdicts as artifacts even on failure. No secrets are referenced and `FAILURE_ANALYZER_USE_OPENAI=false`.
 - `verify-isolated` job (ubuntu): runs `npm run verify:ai-tests` inside `mcr.microsoft.com/playwright:v1.59.1-noble` with `docker run --network none`, no secrets and no git credentials in the mounted workspace — the environment untrusted generated candidates need. Added, not validated locally (no image pull in this session), not yet run on GitHub.
 - `external` job: only on manual `workflow_dispatch` with `run_external_suite=true`, because it acts on a third-party site.
 
