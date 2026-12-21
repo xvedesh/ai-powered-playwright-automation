@@ -25,7 +25,7 @@ export function renderVerdictMarkdown(verdict, staticReview) {
   lines.push('');
   lines.push('| Gate | Result | Detail |');
   lines.push('|---|---|---|');
-  lines.push(`| 1. Static safety (never execute unsafe code) | ${mark(verdict.gates.staticSafety.passed)} | ${verdict.gates.staticSafety.violations} violation(s) |`);
+  lines.push(`| 1. Static safety filter (a violation means the candidate is not executed) | ${mark(verdict.gates.staticSafety.passed)} | ${verdict.gates.staticSafety.violations} violation(s) |`);
   lines.push(
     `| 2. Static invariant assertion | ${mark(verdict.gates.staticInvariant.passed)} | ${verdict.gates.staticInvariant.invariantAssertionLines.length ? `invariant expect() at line(s) ${verdict.gates.staticInvariant.invariantAssertionLines.join(', ')}` : 'no expect() relates a total to unit price x quantity'} |`
   );
@@ -74,11 +74,11 @@ export function renderVerdictMarkdown(verdict, staticReview) {
     }
     lines.push('');
   }
-  if (verdict.sandbox?.passedEnvNames) {
-    lines.push('## Sandbox');
+  if (verdict.runEnvironment?.passedEnvNames) {
+    lines.push('## Run environment (guards, not a sandbox)');
     lines.push('');
     lines.push(
-      `- Environment: allowlist only — ${verdict.sandbox.passedEnvNames.length} variables passed (${verdict.sandbox.passedEnvNames.map((/** @type {string} */ name) => `\`${name}\``).join(', ')}), ${verdict.sandbox.droppedEnvCount} dropped, of which ${verdict.sandbox.droppedSecretLikeEnvCount} secret-like${verdict.sandbox.droppedKnownKeyNames.length ? ` (including ${verdict.sandbox.droppedKnownKeyNames.map((/** @type {string} */ name) => `\`${name}\``).join(', ')})` : ''}. Values are never recorded.`
+      `- Environment: allowlist only — ${verdict.runEnvironment.passedEnvNames.length} variables passed (${verdict.runEnvironment.passedEnvNames.map((/** @type {string} */ name) => `\`${name}\``).join(', ')}), ${verdict.runEnvironment.droppedEnvCount} dropped, of which ${verdict.runEnvironment.droppedSecretLikeEnvCount} secret-like${verdict.runEnvironment.droppedKnownKeyNames.length ? ` (including ${verdict.runEnvironment.droppedKnownKeyNames.map((/** @type {string} */ name) => `\`${name}\``).join(', ')})` : ''}. Values are never recorded.`
     );
     lines.push(
       '- Network: baseURL `http://127.0.0.1:<port>` only. Non-loopback hosts go to a dead proxy; the `@fixtures/local-shop` egress guard refuses any other origin (other loopback ports included) and the harness-only `/__fixture/*` endpoints in the browser and the API contexts, and fails the test if anything was refused.'

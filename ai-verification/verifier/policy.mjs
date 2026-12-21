@@ -61,7 +61,7 @@ export const FORBIDDEN_GLOBALS = new Map([
   ['allowBlockedAttempts', 'guard self-test option']
 ]);
 
-/** Member names that stub or bypass the system under test, add fixed waits, escape the sandbox
+/** Member names that stub or bypass the system under test, add fixed waits, escape the guards
  *  or weaken the run (e.g. `page.route`, `page.waitForTimeout`, `test.describe.configure`). */
 export const FORBIDDEN_MEMBERS = new Map([
   ['waitForTimeout', 'fixed sleep'],
@@ -167,7 +167,7 @@ export const VALUE_MATCHERS = new Set([
   'toMatchObject'
 ]);
 
-/** Environment variables passed to the sandboxed run (everything else is dropped). */
+/** Environment variables passed to the candidate run (everything else is dropped). */
 export const ENV_ALLOWLIST = [
   'PATH',
   'PATHEXT',

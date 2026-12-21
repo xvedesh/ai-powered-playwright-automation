@@ -3,7 +3,7 @@ import { readdirSync } from 'node:fs';
 import { ENV_ALLOWLIST, KNOWN_KEY_NAMES, REFUSE_IF_PRESENT, SECRET_LIKE_NAME } from './policy.mjs';
 
 /**
- * Build the environment for a sandboxed candidate run from an allowlist. Nothing else from
+ * Build the environment for a candidate run from an allowlist. Nothing else from
  * the parent environment (API keys, tokens, CI secrets, .env values) reaches the run.
  * Values are never recorded; of the dropped names, only well-known provider key names are
  * listed (the rest are counted).
@@ -26,7 +26,7 @@ export function buildSandboxEnv(parentEnv, extra = {}) {
   }
   for (const [name, value] of Object.entries(extra)) {
     if (SECRET_LIKE_NAME.test(name)) {
-      throw new Error(`Refusing to pass secret-like variable ${name} to the sandbox.`);
+      throw new Error(`Refusing to pass secret-like variable ${name} to the candidate run.`);
     }
     env[name] = value;
   }

@@ -175,7 +175,7 @@ export async function verifyCandidate(options) {
         seededFault: seeded ?? { passed: null, detail: runs.seeded?.detail ?? 'not run' }
       },
       runs,
-      sandbox: sandbox ?? { detail: 'candidate was not executed' },
+      runEnvironment: sandbox ?? { detail: 'candidate was not executed' },
       hostEnvironment: {
         refusesWhenSecretsPresent: true,
         allowSecretEnvFlag: host.allowSecretEnv,
