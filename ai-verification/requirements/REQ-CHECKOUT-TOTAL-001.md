@@ -16,13 +16,9 @@ multiplied by its quantity.
 checkoutTotal == Σ over cart lines (unitPrice × quantity)
 ```
 
-A test proposed for this requirement is acceptable only if:
-
-1. it asserts this invariant with a real `expect` (not only that a page or an element exists);
-2. it passes, repeatedly, on the correct fixture;
-3. it fails on the seeded regression `quantity-ignored-in-checkout-total` (the checkout total
-   ignores quantities), and the failure is an expected-vs-actual mismatch on that assertion —
-   not a timeout, a missing element, a setup error or a flaky retry.
+A proposed test must assert this invariant with an equality `expect` on the numbers (not only
+that a page or an element exists), and must fail with an expected-vs-actual mismatch whenever
+the Total Amount is wrong.
 
 ## Constraints for proposed tests
 
@@ -30,7 +26,19 @@ A test proposed for this requirement is acceptable only if:
   `productsPage`, `cartPage`, `checkoutPage`, `orderConfirmationPage`; API helpers
   `sessionCartService`, `cartService`, `productsService`).
 - No stubbing of the system under test (`page.route`, `fulfill`), no fixed sleeps
-  (`waitForTimeout`), no external URLs, no filesystem / process / environment access,
-  no credentials, no `test.only` / `skip` / `fixme`.
-- At least one line must have a quantity greater than 1 (otherwise the invariant cannot
-  distinguish a correct total from one that ignores quantities).
+  (`waitForTimeout`), no absolute URLs (navigate with one relative literal such as
+  `'/checkout'`), no filesystem / process / environment / module access, no credentials,
+  no `test.only` / `skip` / `fixme` / `fail` / `slow`, no test-info parameter.
+- At least one line must have a quantity greater than 1 (with quantity 1 everywhere,
+  `unitPrice × quantity` and `unitPrice` are the same number).
+
+<!-- verifier-only: the test-generation prompt (agents/testgen_agent/prompt.py) stops at this line. -->
+
+## How proposals are verified (not sent to the generator)
+
+The verifier (`ai-verification/verifier`) accepts a proposal only if it passes static review,
+passes on the correct fixture in every repeat, and — held out from the generator, like a test
+set — fails on the seeded regression `quantity-ignored-in-checkout-total` (the checkout total
+ignores quantities) in every test and every repeat, as an expected-vs-actual mismatch on the
+proposal's own invariant assertion: not a timeout, a missing element, a setup error or a retry.
+See `docs/ai-test-verification.md`.

@@ -63,7 +63,9 @@ export function stripAnsi(text) {
  * @param {any} report
  */
 export function flattenReport(report) {
-  /** @type {Array<{ title: string, titlePath: string[], file: string, line: number, projectName: string, status: string, results: any[] }>} */
+  /** `status` is the test OUTCOME (expected | unexpected | flaky | skipped); `expectedStatus` is what
+   *  the test declared (passed, or failed via test.fail()); each result has its own raw status.
+   *  @type {Array<{ title: string, titlePath: string[], file: string, line: number, projectName: string, status: string, expectedStatus: string, results: any[] }>} */
   const tests = [];
   /** @param {any} suite @param {string[]} parents @param {boolean} isFileSuite */
   const walk = (suite, parents, isFileSuite = false) => {
@@ -78,6 +80,7 @@ export function flattenReport(report) {
           line: spec.line,
           projectName: test.projectName,
           status: test.status,
+          expectedStatus: test.expectedStatus ?? 'passed',
           results: test.results ?? []
         });
       }

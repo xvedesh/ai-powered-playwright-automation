@@ -26,8 +26,12 @@ export function summarizeRun(report, { candidateFile }) {
     return {
       title: test.title,
       repeat,
+      // raw status of the (only) attempt: passed | failed | timedOut | skipped | interrupted
       status: result.status ?? 'unknown',
+      // Playwright's verdict for the test: expected | unexpected | flaky | skipped
       outcome: test.status,
+      // what the test declared; anything but "passed" means it was marked test.fail() or similar
+      expectedStatus: test.expectedStatus ?? 'passed',
       attempts: test.results.length,
       durationMs: result.duration ?? 0,
       failure: firstError
@@ -75,7 +79,10 @@ function normalize(file) {
 }
 
 /**
- * Gate: the candidate passes on the correct fixture in every repeat.
+ * Gate: the candidate passes on the correct fixture in every repeat. Judged on Playwright's
+ * OUTCOME, not the raw status: an instance counts only if it is "expected", declared
+ * expectedStatus "passed" and actually passed (so a test inverted with test.fail() / testInfo.fail()
+ * cannot pass this gate by failing).
  * @param {ReturnType<typeof summarizeRun>} run
  */
 export function evaluateGoodRun(run) {
@@ -86,16 +93,21 @@ export function evaluateGoodRun(run) {
   if (instances.length === 0) {
     return { passed: false, reason: 'no-tests', detail: 'no test was executed' };
   }
-  const skipped = instances.filter((instance) => instance.status === 'skipped');
+  const inverted = instances.filter((instance) => instance.expectedStatus !== 'passed');
+  if (inverted.length > 0) {
+    return { passed: false, reason: 'fails-on-good-fixture', detail: `${inverted.length} test instance(s) declared expectedStatus "${inverted[0]?.expectedStatus}" (test.fail()/skip): an inverted or skipped test is not a check` };
+  }
+  const skipped = instances.filter((instance) => instance.status === 'skipped' || instance.outcome === 'skipped');
   if (skipped.length > 0) {
     return { passed: false, reason: 'fails-on-good-fixture', detail: `${skipped.length} test instance(s) skipped` };
   }
-  const failed = instances.filter((instance) => instance.status !== 'passed');
+  const ok = (/** @type {any} */ instance) => instance.outcome === 'expected' && instance.status === 'passed';
+  const failed = instances.filter((instance) => !ok(instance));
   if (failed.length === 0) {
     return { passed: true, reason: null, detail: `${instances.length}/${instances.length} passed` };
   }
   const titles = new Set(failed.map((instance) => instance.title));
-  const flaky = [...titles].some((title) => instances.some((instance) => instance.title === title && instance.status === 'passed'));
+  const flaky = [...titles].some((title) => instances.some((instance) => instance.title === title && ok(instance)));
   const first = /** @type {any} */ (failed[0]);
   return {
     passed: false,
@@ -105,8 +117,9 @@ export function evaluateGoodRun(run) {
 }
 
 /**
- * Gate: on the seeded fault, every repeat fails with an expected-vs-actual value mismatch raised
- * by one of the candidate's own invariant assertions.
+ * Gate: on the seeded fault, EVERY test instance (every test, every repeat) must fail as an
+ * unexpected failure with an expected-vs-actual value mismatch raised by one of the candidate's
+ * own invariant assertions. One strong test cannot carry a weak test in the same file.
  * @param {ReturnType<typeof summarizeRun>} run
  * @param {{ invariantLines: Array<{ line: number, endLine: number }> }} options
  */
@@ -117,46 +130,66 @@ export function evaluateSeededRun(run, { invariantLines }) {
   const onInvariant = (/** @type {any} */ location) =>
     Boolean(location?.inCandidate && invariantLines.some((range) => location.line >= range.line && location.line <= range.endLine));
   const acceptable = (/** @type {any} */ instance) =>
-    instance.status === 'failed' && instance.failure?.class === 'assertion-value-mismatch' && onInvariant(instance.failure.location);
+    instance.outcome === 'unexpected' &&
+    instance.expectedStatus === 'passed' &&
+    instance.status === 'failed' &&
+    instance.failure?.class === 'assertion-value-mismatch' &&
+    onInvariant(instance.failure.location);
 
-  const repeats = [...new Set(run.instances.map((instance) => instance.repeat))];
-  const detectedRepeats = repeats.filter((repeat) => run.instances.some((instance) => instance.repeat === repeat && acceptable(instance)));
-  const firstAcceptable = run.instances.find(acceptable) ?? null;
-  const failures = run.instances.filter((instance) => instance.status !== 'passed');
+  const instances = run.instances;
+  const caught = instances.filter(acceptable);
+  const notCaught = instances.filter((instance) => !acceptable(instance));
+  const firstAcceptable = caught[0] ?? null;
+  const total = instances.length;
 
-  if (detectedRepeats.length === repeats.length) {
+  if (notCaught.length === 0) {
     return {
       passed: true,
       reason: null,
-      detail: `seeded fault caught in ${repeats.length}/${repeats.length} run(s) by an invariant assertion`,
+      detail: `seeded fault caught by an invariant assertion in ${total}/${total} test instance(s)`,
       failingAssertion: firstAcceptable && describeFailure(firstAcceptable)
     };
   }
-  if (detectedRepeats.length > 0) {
+  // A test that did not pass but failed for another reason (timeout, missing element, setup,
+  // expected-failure marker, assertion elsewhere) is the most specific problem; report it first.
+  const failedOtherwise = notCaught.filter((instance) => !(instance.outcome === 'expected' && instance.status === 'passed'));
+  if (failedOtherwise.length > 0) {
+    const first = /** @type {any} */ (failedOtherwise[0]);
+    const wrongKind = first.failure?.class !== 'assertion-value-mismatch' || first.outcome !== 'unexpected' || first.expectedStatus !== 'passed';
     return {
       passed: false,
-      reason: 'seeded-detection-inconsistent',
-      detail: `seeded fault caught in only ${detectedRepeats.length}/${repeats.length} run(s)`,
-      failingAssertion: firstAcceptable && describeFailure(firstAcceptable)
+      reason: wrongKind ? 'seeded-failure-wrong-kind' : 'seeded-failure-outside-invariant-assertion',
+      detail: wrongKind
+        ? `the seeded run failed, but as "${first.failure?.class ?? first.status}" (${first.failure?.headline ?? first.outcome}), not as an expected-vs-actual mismatch`
+        : `the seeded run failed on a value mismatch that is not one of the candidate's equality invariant assertions (${first.failure?.location?.inCandidate ? 'candidate' : 'outside the candidate'} line ${first.failure?.location?.line ?? '?'}: ${first.failure?.headline ?? ''})`,
+      failingAssertion: describeFailure(first)
     };
   }
-  if (failures.length === 0) {
+  // Everything not caught PASSED with the fault active.
+  if (caught.length === 0) {
     return {
       passed: false,
       reason: 'seeded-fault-not-detected',
-      detail: `all ${run.instances.length} test instance(s) PASSED with the seeded fault active — the candidate cannot tell a correct total from a wrong one`,
+      detail: `all ${total} test instance(s) PASSED with the seeded fault active — the candidate cannot tell a correct total from a wrong one`,
       failingAssertion: null
     };
   }
-  const first = /** @type {any} */ (failures[0]);
-  const wrongKind = first.failure?.class !== 'assertion-value-mismatch';
+  const caughtTitles = new Set(caught.map((instance) => instance.title));
+  const sameTitleBothWays = notCaught.some((instance) => caughtTitles.has(instance.title));
+  if (sameTitleBothWays) {
+    return {
+      passed: false,
+      reason: 'seeded-detection-inconsistent',
+      detail: `the same test caught the seeded fault in some repeats and passed in others (${caught.length}/${total} instances caught)`,
+      failingAssertion: firstAcceptable && describeFailure(firstAcceptable)
+    };
+  }
+  const passingTitles = [...new Set(notCaught.map((instance) => instance.title))];
   return {
     passed: false,
-    reason: wrongKind ? 'seeded-failure-wrong-kind' : 'seeded-failure-outside-invariant-assertion',
-    detail: wrongKind
-      ? `the seeded run failed, but as "${first.failure?.class ?? first.status}" (${first.failure?.headline ?? ''}), not as an expected-vs-actual mismatch`
-      : `the seeded run failed on a value mismatch outside the candidate's invariant assertion (${first.failure?.location?.file ?? '?'}:${first.failure?.location?.line ?? '?'})`,
-    failingAssertion: describeFailure(first)
+    reason: 'seeded-detection-incomplete',
+    detail: `${passingTitles.length} test(s) in the candidate PASSED with the seeded fault active (${passingTitles.map((title) => `"${title}"`).join(', ')}); every test must catch it`,
+    failingAssertion: firstAcceptable && describeFailure(firstAcceptable)
   };
 }
 

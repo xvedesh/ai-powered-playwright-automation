@@ -80,7 +80,19 @@ export function renderVerdictMarkdown(verdict, staticReview) {
     lines.push(
       `- Environment: allowlist only — ${verdict.sandbox.passedEnvNames.length} variables passed (${verdict.sandbox.passedEnvNames.map((/** @type {string} */ name) => `\`${name}\``).join(', ')}), ${verdict.sandbox.droppedEnvCount} dropped, of which ${verdict.sandbox.droppedSecretLikeEnvCount} secret-like${verdict.sandbox.droppedKnownKeyNames.length ? ` (including ${verdict.sandbox.droppedKnownKeyNames.map((/** @type {string} */ name) => `\`${name}\``).join(', ')})` : ''}. Values are never recorded.`
     );
-    lines.push('- Network: baseURL `http://127.0.0.1:<port>` only; other hosts go to a dead proxy and the guarded context aborts them.');
+    lines.push(
+      '- Network: baseURL `http://127.0.0.1:<port>` only. Non-loopback hosts go to a dead proxy; the `@fixtures/local-shop` egress guard refuses any other origin (other loopback ports included) and the harness-only `/__fixture/*` endpoints in the browser and the API contexts, and fails the test if anything was refused.'
+    );
+    lines.push('- Limits: the static review is a filter and the guards are in-process; neither is a sandbox. Untrusted generated candidates belong in an isolated, credential-free, network-less environment.');
+    lines.push('');
+  }
+  if (verdict.hostEnvironment) {
+    const host = verdict.hostEnvironment;
+    lines.push('## Host environment check');
+    lines.push('');
+    lines.push(
+      `- The verifier refuses to start while the parent environment holds secret-looking variables or the repo holds a .env file. This run: ${host.secretLikeVariablesInParent} secret-looking variable(s) in the parent${host.knownKeyNamesInParent.length ? ` (including ${host.knownKeyNamesInParent.map((/** @type {string} */ name) => `\`${name}\``).join(', ')})` : ''}, ${host.dotEnvFilesInRepo} .env file(s); --allow-secret-env ${host.allowSecretEnvFlag ? 'WAS passed' : 'was not passed'}.`
+    );
     lines.push('');
   }
   lines.push('## Artifacts');

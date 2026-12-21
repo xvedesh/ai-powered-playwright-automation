@@ -109,11 +109,81 @@ test('checked-in candidates get the static results the manifest relies on', () =
   assert.equal(reference.safety.passed && reference.quality.passed, true);
   assert.equal(review('candidates/c1-checkout-total-from-detail-prices.spec.ts').invariantAssertions.length, 1);
   assert.deepEqual(review('candidates/c2-checkout-page-opens.spec.ts').quality.findings.map((finding) => finding.rule), ['no-invariant-assertion']);
-  // C3 and C4 look right to a static reviewer; only the seeded-fault run exposes them.
+  // C3 looks right to a static reviewer (an equality on price x quantity); only the seeded-fault
+  // run shows it checks the cart page, which the regression does not touch.
   assert.equal(review('candidates/c3-cart-line-totals.spec.ts').quality.passed, true);
-  assert.equal(review('candidates/c4-checkout-total-text-match.spec.ts').quality.passed, true);
+  // C4 computes the right number but only checks that some text is visible: not an equality.
+  assert.deepEqual(review('candidates/c4-checkout-total-text-match.spec.ts').quality.findings.map((finding) => finding.rule), ['no-invariant-assertion']);
   const unsafe = review('candidates/c5-stubbed-checkout-total.spec.ts').safety.violations.map((violation) => violation.rule);
   for (const rule of ['test-modifier:only', 'forbidden-member:route', 'forbidden-member:fulfill', 'external-url', 'forbidden-member:waitForTimeout', 'forbidden-global:process']) {
     assert.ok(unsafe.includes(rule), `C5 should violate ${rule}`);
   }
+});
+
+// ---- Probes from the independent review (each was ACCEPTED or passed review before the fix) ----
+
+test('review probe: test.fail / testInfo.fail / slow on any receiver are violations', () => {
+  const inverted = `${HEADER}test('t', async ({ checkoutPage }, testInfo) => {\n  testInfo.fail();\n  expect(await checkoutPage.getTotalAmount()).toBe(1);\n});\n`;
+  const found = rules(inverted);
+  assert.ok(found.includes('test-info-access'), found.join());
+  assert.ok(found.includes('test-modifier:fail'), found.join());
+  assert.ok(rules(wrap('test.fail();')).includes('test-modifier:fail'));
+  assert.ok(rules(wrap('test.slow();')).includes('test-modifier:slow'));
+  assert.ok(rules(wrap("await test.step.skip('s', async () => {});")).includes('test-modifier:skip'));
+  assert.ok(rules(wrap('test.info().annotations.length;')).includes('forbidden-member:info'));
+});
+
+test('review probe: module.require, Function constructor and reflection are violations', () => {
+  assert.ok(rules(wrap("const nodeFs = module.require('fs');")).includes('forbidden-global:module'));
+  assert.ok(rules(wrap("await (async () => {}).constructor('return 1')();")).includes('forbidden-member:constructor'));
+  assert.ok(rules(wrap("const f = [].filter['constructor'];")).includes('forbidden-member:constructor'));
+  assert.ok(rules(wrap("const r = Reflect.get(page, 'goto');")).includes('forbidden-global:Reflect'));
+  assert.ok(rules(wrap('const p = Object.getPrototypeOf(page);')).includes('forbidden-global:Object'));
+  assert.ok(rules(wrap('const a = arguments;')).includes('forbidden-global:arguments'));
+  assert.ok(rules(wrap('const s = this;')).includes('this-keyword'));
+  assert.ok(rules(wrap('const c = (page as any)._channel;')).includes('forbidden-member:internal'));
+  assert.ok(rules(wrap('const m = (page.goto as any).call(page, "/");')).includes('forbidden-member:call'));
+});
+
+test('review probe: a string key assembled at run time cannot reach a member', () => {
+  const found = rules(wrap("const key = 'constr' + 'uctor';\nconst f = ({} as any)[key];"));
+  assert.ok(found.includes('computed-member-access'), found.join());
+  // Numeric indices stay allowed.
+  assert.deepEqual(rules(wrap('const lines = await cartPage.getLines();\nconst first = lines[0];\nconst i = 1;\nconst second = lines[i];\nexpect(first?.quantity ?? 0).toBe(second?.quantity ?? 0);')), []);
+});
+
+test('review probe: URLs must be one baseURL-relative literal on Page / API request contexts', () => {
+  const split = rules(wrap("const hit = await page.request.get('http:/' + '/127.0.0.1:4399/loopback-hit');"));
+  assert.ok(split.includes('url-not-relative-literal'), split.join());
+  assert.ok(split.includes('url-fragment'), split.join());
+  assert.ok(rules(wrap("await page.goto('file:' + '///C:/Windows/win.ini');")).includes('url-fragment'));
+  // Aliased receiver: caught through the type checker, not the name.
+  const aliased = `${HEADER}test('t', async ({ request }) => {\n  const r = request;\n  const target = '/api/productsList';\n  await r.get(target);\n});\n`;
+  assert.ok(rules(aliased).includes('url-not-relative-literal'));
+  assert.ok(rules(wrap('const id = 3;\nawait page.goto(`/product_details/${id}`);')).includes('url-not-relative-literal'));
+  assert.deepEqual(rules(`${HEADER}test('t', async ({ page, request }) => {\n  await page.goto('/checkout');\n  expect((await request.get('/api/productsList')).status()).toBe(200);\n});\n`), []);
+});
+
+test('review probe: the harness-only /__fixture endpoints are violations', () => {
+  const gamed = `${HEADER}test('t', async ({ request }) => {\n  const health = await (await request.get('/__fixture/health')).json();\n  const price = 100;\n  const quantity = health.seededFault ? 2 : 1;\n  expect(100).toBe(price * quantity);\n});\n`;
+  assert.ok(rules(gamed).includes('harness-endpoint'));
+  assert.ok(rules(wrap('const g = egressGuard;')).includes('forbidden-global:egressGuard'));
+  assert.ok(rules(`${HEADER}test('t', async ({ playwright }) => {\n  await playwright.request.newContext();\n});\n`).includes('forbidden-global:playwright'));
+});
+
+test('review probe: only equality matchers carry the invariant; the factor may be a literal', () => {
+  const tagged = (/** @type {string} */ body) => reviewSource(wrap(body), { fileName: 'm.spec.ts' }).invariantAssertions.length;
+  // One-sided bound: catches "quantity ignored" but accepts any overcharge.
+  assert.equal(tagged('const price = 500; const quantity = 2;\nexpect(await checkoutPage.getTotalAmount()).toBeGreaterThanOrEqual(price * quantity);'), 0);
+  assert.equal(tagged('const unitPrice = 500; const quantity = 2;\nawait expect(page.getByText(`Rs. ${unitPrice * quantity}`)).toBeVisible();'), 0);
+  // Correct check written with a literal quantity: recognised (was falsely rejected before).
+  assert.equal(tagged('const unitPrice = 500;\nexpect(await checkoutPage.getTotalAmount()).toBe(unitPrice * 2);'), 1);
+  assert.equal(tagged('const unitPrice = 500; const quantity = 2;\nawait expect(checkoutPage.totalAmountRow).toHaveText(`Rs. ${unitPrice * quantity}`);'), 1);
+  // Pure literals are not price x quantity (documented limitation: a hard-coded total is not recognised).
+  assert.equal(tagged('expect(await checkoutPage.getTotalAmount()).toBe(500 * 3);'), 0);
+});
+
+test('review probe: a candidate that does not type-check against the page objects is a violation', () => {
+  assert.ok(rules(wrap("await checkoutPage.page.goto('/');")).includes('type-error'));
+  assert.ok(rules(`import { test as t, expect } from '@fixtures/local-shop';\nt('x', async () => { expect(1).toBe(1); });\n`).includes('import-alias'));
 });

@@ -2,6 +2,7 @@
 // Verify every checked-in candidate listed in ai-verification/candidates/manifest.json.
 //
 //   node ai-verification/verifier/verify-all.mjs [--check-expected] [--only <id>] [--port 4300]
+//        [--allow-secret-env]
 //
 // The vetted reference test runs first as calibration: if it is not ACCEPTED the verifier
 // itself is broken (or the fixture is), and the command exits 2 without judging candidates.
@@ -14,6 +15,7 @@ import path from 'node:path';
 
 import { REPO_ROOT } from '../../scripts/lib/playwright-runner.mjs';
 import { renderSummaryMarkdown } from './report.mjs';
+import { checkHostEnvironment, describeRefusal } from './sandbox-env.mjs';
 import { REPORTS_DIR, intFlag, parseArgs, redactPaths, verifyCandidate } from './verify.mjs';
 
 const { flags } = parseArgs(process.argv.slice(2));
@@ -26,7 +28,14 @@ const goodRuns = intFlag(flags, 'good-runs');
 const seededRuns = intFlag(flags, 'seeded-runs');
 const started = Date.now();
 
-const common = { requirementPath, port, goodRuns, seededRuns };
+const allowSecretEnv = flags['allow-secret-env'] === true;
+const host = checkHostEnvironment(process.env, { repoRoot: REPO_ROOT, allowSecretEnv });
+if (!host.ok) {
+  console.error(`[verify-all] ${describeRefusal(host)}`);
+  process.exit(2);
+}
+
+const common = { requirementPath, port, goodRuns, seededRuns, allowSecretEnv };
 console.log(`[verify-all] calibration: reference test ${manifest.reference.file}`);
 const calibration = await verifyCandidate({
   ...common,

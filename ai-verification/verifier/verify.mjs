@@ -3,15 +3,21 @@
 //
 //   node ai-verification/verifier/verify.mjs <candidate.spec.ts> [--id <id>] [--good-runs 3]
 //        [--seeded-runs 2] [--port 4300] [--requirement <req.json>] [--out <dir>]
+//        [--allow-secret-env]
 //
 // A candidate test is ACCEPTED only if it
-//   1. passes static review (safety: no stubbing, sleeps, external URLs, process/fs/env access,
-//      credentials, focus/skip; quality: a real expect() on the requirement's invariant);
-//   2. passes on the correct local fixture in every one of --good-runs repeats (flakiness check);
-//   3. fails on the seeded regression in every one of --seeded-runs repeats, and the failure is
-//      an expected-vs-actual mismatch raised by the candidate's own invariant assertion.
-// Runs use playwright.verify.config.ts (retries 0, one worker, local baseURL, dead proxy for
-// other hosts) with an allowlisted environment: no API keys or tokens reach the candidate.
+//   1. passes static review (safety: no stubbing, sleeps, non-relative URLs, harness endpoints,
+//      process/module/reflection access, credentials, hide/focus/invert modifiers; quality: an
+//      equality expect() on the requirement's invariant);
+//   2. passes on the correct local fixture in every one of --good-runs repeats, judged on
+//      Playwright's outcome ("expected" with expectedStatus "passed"), not the raw status;
+//   3. on the seeded regression, EVERY test fails in EVERY one of --seeded-runs repeats, as an
+//      unexpected expected-vs-actual mismatch raised by the candidate's own invariant assertion.
+// Runs use playwright.verify.config.ts (retries 0, one worker, local baseURL, egress guard) with
+// an allowlisted environment: no API keys or tokens reach the candidate. The verifier refuses to
+// start while the parent environment has secret-looking variables or the repo has a .env file,
+// unless --allow-secret-env is passed. None of this is a sandbox: run untrusted generated
+// candidates in an isolated, credential-free, network-less environment.
 //
 // Exit codes: 0 ACCEPTED, 1 REJECTED, 2 harness error. Writes ai-verification/reports/<id>/.
 
@@ -23,20 +29,29 @@ import { pathToFileURL } from 'node:url';
 import { REPO_ROOT, readJsonReport, runPlaywright } from '../../scripts/lib/playwright-runner.mjs';
 import { decideVerdict, evaluateGoodRun, evaluateSeededRun, summarizeRun } from './evaluate.mjs';
 import { renderVerdictMarkdown } from './report.mjs';
-import { buildSandboxEnv } from './sandbox-env.mjs';
+import { buildSandboxEnv, checkHostEnvironment, describeRefusal } from './sandbox-env.mjs';
 import { reviewSource } from './static-review.mjs';
 
 export const DEFAULT_REQUIREMENT = path.join(REPO_ROOT, 'ai-verification', 'requirements', 'REQ-CHECKOUT-TOTAL-001.json');
 export const REPORTS_DIR = path.join(REPO_ROOT, 'ai-verification', 'reports');
 const HARNESS_ERROR = /global setup|globalSetup|webServer|is already used|Process from config\.webServer|refused to start/i;
 
+export class HostEnvironmentRefusal extends Error {}
+
 /**
  * @param {{ candidate: string, id?: string, requirementPath?: string, goodRuns?: number, seededRuns?: number,
- *           port?: number, outDir?: string, provenance?: any, log?: (line: string) => void }} options
+ *           port?: number, outDir?: string, provenance?: any, allowSecretEnv?: boolean, log?: (line: string) => void }} options
  */
 export async function verifyCandidate(options) {
   const started = Date.now();
   const log = options.log ?? ((/** @type {string} */ line) => console.log(line));
+  const host = checkHostEnvironment(process.env, { repoRoot: REPO_ROOT, allowSecretEnv: options.allowSecretEnv === true });
+  if (!host.ok) {
+    throw new HostEnvironmentRefusal(describeRefusal(host));
+  }
+  if (host.allowSecretEnv && (host.secretLikeCount > 0 || host.dotEnvFiles.length > 0)) {
+    log(`[verify] --allow-secret-env: proceeding with ${host.secretLikeCount} secret-looking variable(s) in the parent environment${host.dotEnvFiles.length ? ` and ${host.dotEnvFiles.join(', ')} in the repo` : ''}; none of them is passed to the candidate run.`);
+  }
   const candidateFile = path.resolve(options.candidate);
   const relativeCandidate = path.relative(REPO_ROOT, candidateFile).replace(/\\/g, '/');
   const id = options.id ?? path.basename(candidateFile).replace(/\.spec\.ts$/, '');
@@ -161,6 +176,13 @@ export async function verifyCandidate(options) {
       },
       runs,
       sandbox: sandbox ?? { detail: 'candidate was not executed' },
+      hostEnvironment: {
+        refusesWhenSecretsPresent: true,
+        allowSecretEnvFlag: host.allowSecretEnv,
+        secretLikeVariablesInParent: host.secretLikeCount,
+        knownKeyNamesInParent: host.knownKeyNames,
+        dotEnvFilesInRepo: host.dotEnvFiles.length
+      },
       verifier: {
         node: process.version,
         playwright: readPlaywrightVersion(),
@@ -242,7 +264,7 @@ const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).h
 if (isMain) {
   const { flags, positional } = parseArgs(process.argv.slice(2));
   if (positional.length !== 1 || flags.help) {
-    console.error('usage: npm run verify:ai-test -- <candidate.spec.ts> [--id id] [--good-runs 3] [--seeded-runs 2] [--port 4300]');
+    console.error('usage: npm run verify:ai-test -- <candidate.spec.ts> [--id id] [--good-runs 3] [--seeded-runs 2] [--port 4300] [--allow-secret-env]');
     process.exit(2);
   }
   try {
@@ -253,7 +275,8 @@ if (isMain) {
       goodRuns: intFlag(flags, 'good-runs'),
       seededRuns: intFlag(flags, 'seeded-runs'),
       port: flags.port ? Number(flags.port) : undefined,
-      outDir: typeof flags.out === 'string' ? flags.out : undefined
+      outDir: typeof flags.out === 'string' ? flags.out : undefined,
+      allowSecretEnv: flags['allow-secret-env'] === true
     });
     process.exit(verdict.verdict === 'ACCEPTED' ? 0 : verdict.verdict === 'REJECTED' ? 1 : 2);
   } catch (error) {
