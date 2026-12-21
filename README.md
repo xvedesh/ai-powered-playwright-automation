@@ -7,10 +7,50 @@
 
 Enterprise-grade Playwright + TypeScript automation framework for UI, API, and integration testing. It is designed for modern quality engineering teams that need reliable execution, actionable diagnostics, and an architecture that can scale from local development to CI pipelines with self-healing-ready foundations.
 
-The repository now includes two complementary AI workflows:
+The repository now includes three complementary AI workflows:
 
 - a Setup / Troubleshooting Agent in `agents/setup_agent/` for guided onboarding, execution help, visible-run guidance, and report troubleshooting
 - an AI Failure Analyzer in `agents/failure_agent/` for post-run root-cause analysis
+- an **AI test proposal verifier** in `ai-verification/` that decides whether a proposed (for example AI-generated) test is trustworthy: it must pass on the correct app, fail on a seeded regression, and fail *for the right reason* — see [Verifying AI-proposed tests](#verifying-ai-proposed-tests)
+
+## Two test lanes
+
+| Lane | System under test | Config | Runs in CI | Notes |
+|---|---|---|---|---|
+| **Offline (default for CI and demos)** | `fixtures/local-shop` — a self-contained synthetic shop (Node standard library only, port 4300, contract in [`fixtures/local-shop/CONTRACT.md`](fixtures/local-shop/CONTRACT.md)) | `playwright.local.config.ts` | yes, Linux + Windows | deterministic, retries 0, no secrets, no network beyond 127.0.0.1 |
+| **External (opt-in)** | `automationexercise.com`, a public third-party practice site | `playwright.config.ts` | manual `workflow_dispatch` only | several specs register throwaway accounts, submit forms and place test orders on that site; run them only if you accept that |
+
+The quality audit behind the offline lane (baseline, integrity findings, coverage matrix, seeded-fault proof) is in [`docs/quality/coverage-audit.md`](docs/quality/coverage-audit.md).
+
+## Verifying AI-proposed tests
+
+A generated test that passes proves little: it may assert nothing, check the wrong layer, wait for text, or stub the app. `npm run verify:ai-test -- <spec>` accepts a candidate only if it
+
+1. passes **static review** (TypeScript AST): no `page.route`/`fulfill` stubbing, no `waitForTimeout`, no external URLs, no `process`/filesystem/env access, no credentials, no `test.only/skip/fixme`, only the local fixtures may be imported — unsafe code is never executed; and it has a real `expect()` that relates a **total** to **unit price × quantity**;
+2. **passes** on the correct fixture in 3 out of 3 runs (retries 0 — flakiness is a rejection);
+3. **fails** on the seeded regression `quantity-ignored-in-checkout-total` in every run, and the failure is an **expected-vs-received mismatch raised by the candidate's own invariant assertion** (read from the Playwright JSON report) — not a timeout, a missing element, a setup error or a pass-on-retry.
+
+Runs use a locked-down config (`playwright.verify.config.ts`): local baseURL only, a dead proxy for any other host, an allowlisted environment (no API keys reach the candidate). Each run writes `ai-verification/reports/<id>/verdict.{json,md}`, the seeded-failure `trace.zip` and the exact failing assertion.
+
+```bash
+npm run verify:ai-tests                     # calibrate on the vetted reference, then judge all checked-in candidates
+npm run verify:ai-test -- ai-verification/candidates/c1-checkout-total-from-detail-prices.spec.ts
+npm run verify:unit                         # verifier unit tests (node:test)
+```
+
+Checked-in candidates and their verdicts (local run, synthetic fixture; all authored by the Claude Code agent from the requirement only — no live model call):
+
+| Candidate | What it does | Verdict | Why |
+|---|---|---|---|
+| `c1-checkout-total-from-detail-prices` | quantities 2/4/1, compares checkout total with Σ price × qty | ACCEPTED | seeded run: `Expected: 4750, Received: 2350` on its invariant `expect` |
+| `c2-checkout-page-opens` | opens checkout, checks the total row is visible | REJECTED | `seeded-fault-not-detected` (passes on the broken app) |
+| `c3-cart-line-totals` | asserts price × qty on cart lines only | REJECTED | `seeded-fault-not-detected` — looks right statically, checks the wrong layer |
+| `c4-checkout-total-text-match` | waits for the text `Rs. 1500` | REJECTED | `seeded-failure-wrong-kind` — fails only as "element(s) not found" after 5 s |
+| `c5-stubbed-checkout-total` | `page.route` stub, external URL, sleep, env, `test.only` | REJECTED | `static-safety-violation` — never executed |
+
+Details: [`docs/ai-test-verification.md`](docs/ai-test-verification.md). Demo script: [`docs/demo/DEMO.md`](docs/demo/DEMO.md).
+
+The optional live generation lane (`agents/testgen_agent`, `npm run testgen:dry-run`) can ask a model to propose new candidates for the same requirement. It is opt-in only (`AI_TESTGEN_LIVE=1` plus provider, model id, max calls and max output tokens), refuses to run in CI, never executes what it writes, and has **not been run**: not run — awaiting Slava's approval for model spend.
 
 ## Value Proposition
 
@@ -139,9 +179,21 @@ This model supports predictable scaling across local execution and CI while keep
 
 ### Prerequisites
 
-- Node.js
-- Python 3
-- Playwright browser dependencies
+- Node.js 18 or newer (22.5+ for `npm run test:local:coverage`; CI uses Node 24; verified locally on Node 24.13)
+- Python 3.9 or newer for the agents (verified on 3.14 locally; CI uses 3.12). `npm run python:setup` finds `python`, `python3` or `py -3` itself, so it works on Windows, Linux and macOS
+- Playwright browsers: `npx playwright install chromium` is enough for the offline lane (`--with-deps` on Linux)
+- Platforms: Windows 11 and Linux (CI matrix). macOS is expected to work but was not exercised in this round
+
+Quick start for the offline lane (no `.env`, no keys, no third-party site):
+
+```bash
+npm ci
+npx playwright install chromium
+npm run typecheck
+npm run test:local          # 30 API, UI and API-to-UI tests against the local shop (retries 0)
+npm run test:local:faults   # proves each seeded regression is caught by its gap tests
+npm run verify:ai-tests     # AI test proposal verifier on the checked-in candidates
+```
 
 ### Installation
 
@@ -191,6 +243,8 @@ Environment behavior:
 - authenticated browser state is created when credentials are present
 - a stable anonymous baseline state is created when credentials are absent
 - OpenAI enrichment is optional and never replaces the offline analyzer
+- OpenAI enrichment turns on automatically when `OPENAI_API_KEY` is set and `FAILURE_ANALYZER_USE_OPENAI` is not `false` — the offline lane scripts (`test:local:analyze`, `test:local:seeded`) remove the key from the child process, and CI sets `FAILURE_ANALYZER_USE_OPENAI=false` and provides no key
+- the offline lane and the verifier never read `.env`
 
 ### Recommended Commands
 
@@ -219,6 +273,31 @@ npm run typecheck
 npm run report
 ```
 
+Offline lane and verification commands:
+
+```bash
+npm run test:local            # local shop suite (local-api + local-chromium projects)
+npm run test:local:api        # API contract / error / cart / checkout tests only
+npm run test:local:ui         # UI and API-to-UI tests only
+npm run test:local:analyze    # same, through the failure analyzer (offline)
+npm run test:local:seeded     # seeded regression run - EXPECTED TO FAIL (shows the analyzer report)
+npm run test:local:faults     # control + one run per seeded fault; exit 0 only if every fault is caught
+npm run test:local:coverage   # fixture line/branch coverage (Node built-in V8 coverage)
+npm run shop:start            # serve the fixture at http://127.0.0.1:4300 (SHOP_PORT to change)
+npm run report:local          # open the local HTML report
+npm run verify:ai-tests       # verifier calibration + checked-in candidates (CI gate)
+npm run verify:ai-test -- <candidate.spec.ts>
+npm run verify:unit
+npm run analyzer:unit         # failure-analyzer classification unit tests
+npm run testgen:unit          # live-lane gate tests (no network)
+npm run testgen:dry-run       # print the test-generation prompt; no key read, no model call
+npm run test:external:list    # list the external suite without running it
+```
+
+The seeded regressions are test-only fixture variants, selected only by `LOCAL_SHOP_SEEDED_FAULT` / `SHOP_SEEDED_FAULT` (or by the verifier); the normal suite never sets them, and its global setup refuses a server that reports a different variant.
+
+WebKit is opt-in: `npm run test:webkit` sets `PW_ENABLE_WEBKIT=1` (install it first with `npx playwright install webkit`).
+
 Worker scaling examples:
 
 ```bash
@@ -231,25 +310,43 @@ PLAYWRIGHT_WORKERS=75% npm run test:ui
 
 ```text
 <project-root>/
+├── .github/workflows/ci.yml      # offline lane (ubuntu + windows); external suite on manual dispatch
+├── ai-verification/
+│   ├── requirements/             # REQ-CHECKOUT-TOTAL-001 (.md + .json, invariant INV-CHECKOUT-TOTAL)
+│   ├── reference/                # vetted reference test (verifier calibration)
+│   ├── candidates/               # checked-in candidates + manifest.json (provenance, expected verdicts)
+│   ├── harness/                  # global setup of the locked-down verify config
+│   └── verifier/                 # static review, sandboxed runs, verdicts (+ node:test unit tests)
+├── fixtures/local-shop/          # synthetic shop server, contract, seeded faults
+├── scripts/                      # python launcher, fault matrix, coverage, shared runner/classifier
 ├── src/
 │   ├── api/
 │   ├── config/
 │   ├── core/
-│   ├── fixtures/
+│   ├── fixtures/                 # test.ts (external) and local-shop.ts (offline, network-guarded)
 │   ├── models/
-│   └── pages/
+│   ├── pages/
+│   └── utils/
 ├── test-data/
 ├── tests/
 │   ├── api-tests/
 │   ├── integration-tests/
+│   ├── local-shop/               # offline lane: api/, ui/, integration/
 │   ├── setup/
 │   └── ui-tests/
 ├── agents/
 │   ├── failure_agent/
-│   └── setup_agent/
+│   ├── setup_agent/
+│   └── testgen_agent/            # opt-in live lane (not run by default or in CI)
+├── docs/
+│   ├── quality/coverage-audit.md
+│   ├── ai-test-verification.md
+│   └── demo/DEMO.md
 ├── artifacts/
 ├── reports/
-├── playwright.config.ts
+├── playwright.config.ts          # external suite
+├── playwright.local.config.ts    # offline lane
+├── playwright.verify.config.ts   # verifier sandbox (used by the verifier only)
 ├── requirements.txt
 └── README.md
 ```
@@ -264,7 +361,7 @@ The framework embeds anti-flakiness controls into shared infrastructure so every
 
 - Request-level ad and tracker suppression reduces interference from third-party scripts and injected overlays
 - Shared overlay auto-dismiss behavior neutralizes common modal interruptions before they destabilize user flows
-- Navigation recovery logic protects journeys from external URL fragment pollution such as `#google_vignette`
+- Navigation recovery logic protects journeys from external URL fragment pollution such as `#google_vignette` (caveat: the same recovery treats landing on `/` as an interstitial and re-navigates, which can hide a wrong-page bug — see finding F8 in the [audit](docs/quality/coverage-audit.md))
 - Storage-state based authentication minimizes repeated setup steps and reduces session instability
 - Standardized `test.step(...)` usage improves observability and diagnostics quality in local and CI execution
 
@@ -293,11 +390,21 @@ The framework is designed for CI-first execution, artifact traceability, and fas
 - HTML report generation is configured with `open: 'never'` for non-interactive pipeline stability
 - Retry, trace, screenshot, and video policies are already tuned for practical CI diagnosis
 
+### GitHub Actions workflow
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) — added and validated locally (YAML parsed, every step's command run on Windows); not yet run on GitHub.
+
+- `offline` job, matrix `ubuntu-latest` + `windows-latest`: `npm ci`, Chromium install, typecheck, Python agents (venv, analyzer smoke + unit tests, live-lane gate tests), external suite `--list`, `test:local`, `test:local:faults`, `test:local:coverage`, `verify:unit`, `verify:ai-tests`, `testgen:dry-run`; uploads the Playwright reports, traces and verdicts as artifacts even on failure. No secrets are referenced and `FAILURE_ANALYZER_USE_OPENAI=false`.
+- `external` job: only on manual `workflow_dispatch` with `run_external_suite=true`, because it acts on a third-party site.
+
 ### Recommended Pipeline Commands
 
 ```bash
 npm run typecheck
-npm run test:analyze:ci
+npm run test:local
+npm run test:local:faults
+npm run verify:ai-tests
+npm run test:analyze:ci   # external suite (third-party site), opt-in
 ```
 
 ### Report Consumption Order After Failure
