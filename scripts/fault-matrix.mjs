@@ -15,6 +15,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { dropEnvNames } from './lib/env.mjs';
 import { classifyError, evidenceLine, headline } from './lib/failure-classifier.mjs';
 import { firstErrorLine, flattenReport, readJsonReport, REPO_ROOT, runPlaywright } from './lib/playwright-runner.mjs';
 
@@ -39,7 +40,7 @@ async function runVariant(fault) {
     PLAYWRIGHT_JSON_OUTPUT_FILE: reportFile,
     LOCAL_SHOP_OUTPUT_DIR: path.join('test-results', 'local-shop-faults', id)
   };
-  delete env.OPENAI_API_KEY;
+  dropEnvNames(env, ['OPENAI_API_KEY']);
   const started = Date.now();
   const exitCode = await runPlaywright({
     args: ['-c', 'playwright.local.config.ts', '--reporter=json'],

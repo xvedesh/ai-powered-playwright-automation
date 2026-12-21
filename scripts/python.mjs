@@ -21,6 +21,8 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { dropEnvNames, setEnvName } from './lib/env.mjs';
+
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const isWindows = process.platform === 'win32';
 const venvPython = isWindows ? path.join(repoRoot, '.venv', 'Scripts', 'python.exe') : path.join(repoRoot, '.venv', 'bin', 'python');
@@ -67,8 +69,9 @@ async function main() {
     if (pythonArgs.length === 0 && arg === '--setup') {
       setup = true;
     } else if (pythonArgs.length === 0 && arg === '--offline') {
-      delete env.OPENAI_API_KEY;
-      env.FAILURE_ANALYZER_USE_OPENAI = 'false';
+      // Case-insensitive: on Windows `openai_api_key` is the same variable (scripts/lib/env.mjs).
+      dropEnvNames(env, ['OPENAI_API_KEY']);
+      setEnvName(env, 'FAILURE_ANALYZER_USE_OPENAI', 'false');
     } else if (pythonArgs.length === 0 && arg === '--env') {
       const pair = argv[index + 1] ?? '';
       const eq = pair.indexOf('=');

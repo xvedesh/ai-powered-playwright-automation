@@ -5,12 +5,15 @@
 //   node scripts/coverage-local.mjs
 //
 // Writes artifacts/local-shop/coverage/{summary.txt,lcov.info,coverage-summary.json}.
-// Scope/denominator: fixtures/local-shop/*.mjs loaded by the harness (app, catalog, faults,
-// pricing, views). Not measured: server.mjs (CLI entry), static/shop.js (runs in the browser).
+// Scope/denominator: the fixtures/local-shop/*.mjs files the coverage harness actually loads
+// (app, catalog, pricing, views). Not measured: faults.mjs (only server.mjs imports it to
+// resolve a seeded-fault name; the harness never starts a seeded variant), server.mjs (CLI
+// entry), static/shop.js (runs in the browser).
 
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { dropEnvNames } from './lib/env.mjs';
 import { REPO_ROOT, runPlaywright } from './lib/playwright-runner.mjs';
 
 const [major = 0, minor = 0] = process.versions.node.split('.').map(Number);
@@ -24,7 +27,7 @@ rmSync(dir, { recursive: true, force: true });
 mkdirSync(dir, { recursive: true });
 
 const env = { ...process.env, LOCAL_SHOP_COVERAGE: '1', LOCAL_SHOP_SEEDED_FAULT: '' };
-delete env.OPENAI_API_KEY;
+dropEnvNames(env, ['OPENAI_API_KEY']);
 const exitCode = await runPlaywright({ args: ['-c', 'playwright.local.config.ts'], env, replaceEnv: true, echo: true });
 
 const summaryFile = path.join(dir, 'summary.txt');
