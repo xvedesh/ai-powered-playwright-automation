@@ -61,7 +61,15 @@ API request context therefore has its own cart, which keeps parallel tests isola
 
 `CartLine = { productId, name, unitPrice, quantity, lineTotal }` (numbers in whole rupees).
 
-## Test-only endpoints and switches
+<!-- harness-only: the test-generation prompt (agents/testgen_agent/prompt.py) stops at this line. -->
+
+## Test-only endpoints and switches (harness only)
+
+Not part of the shop's public surface. Tests that use `@fixtures/local-shop` cannot reach
+`/__fixture/*` (the egress guard refuses it in the browser and the API contexts), and the
+test-generation prompt does not include this section, so a proposed test cannot ask the server
+which variant it is talking to.
+
 
 - `GET /__fixture/health` → `{ status: "ok", fixture: "local-shop@1.0.0", seededFault: null | "<id>" }`.
 - `SHOP_SEEDED_FAULT=<id>` (or `--seeded-fault <id>`) starts a **test-only** variant with one
