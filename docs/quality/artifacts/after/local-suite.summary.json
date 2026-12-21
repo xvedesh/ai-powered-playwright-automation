@@ -2,9 +2,9 @@
   "lane": "local, synthetic fixture (fixtures/local-shop), chromium + API, retries=0",
   "command": "npm run test:local",
   "stats": {
-    "startTime": "2026-12-21T14:28:24.995Z",
-    "duration": 5983.031,
-    "expected": 30,
+    "startTime": "2026-12-21T15:46:30.279Z",
+    "duration": 13910.925,
+    "expected": 36,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0
@@ -211,6 +211,42 @@
     },
     {
       "project": "local-chromium",
+      "file": "integration/egress-guard.spec.ts",
+      "title": "Local shop egress guard > API request context refuses another loopback port and a split-literal URL",
+      "status": "expected",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "project": "local-chromium",
+      "file": "integration/egress-guard.spec.ts",
+      "title": "Local shop egress guard > harness-only /__fixture endpoints are refused to page.request and the browser",
+      "status": "expected",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "project": "local-chromium",
+      "file": "integration/egress-guard.spec.ts",
+      "title": "Local shop egress guard > browser requests to another origin are aborted and recorded",
+      "status": "expected",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "project": "local-chromium",
+      "file": "integration/egress-guard.spec.ts",
+      "title": "Local shop egress guard > the public surface stays reachable",
+      "status": "expected",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "project": "local-chromium",
       "file": "ui/cart-checkout-ui.spec.ts",
       "title": "Local shop cart and checkout UI > cart shows unit price, quantity and line total for each product",
       "status": "expected",
@@ -276,6 +312,24 @@
       "project": "local-chromium",
       "file": "ui/catalog-ui.spec.ts",
       "title": "Local shop catalog UI > unknown product page answers 404",
+      "status": "expected",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "project": "local-chromium",
+      "file": "ui/navigation-recovery.spec.ts",
+      "title": "Navigation recovery > is off in the local lane: landing on the wrong page fails",
+      "status": "expected",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "project": "local-chromium",
+      "file": "ui/navigation-recovery.spec.ts",
+      "title": "Navigation recovery > when enabled (live lane), it masks the wrong page and leaves an annotation",
       "status": "expected",
       "results": [
         "passed"

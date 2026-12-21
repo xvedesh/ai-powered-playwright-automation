@@ -5,26 +5,26 @@
   "playwrightExitCode": 0,
   "totals": {
     "file": "all files",
-    "lines": 93.16,
-    "branches": 81.34,
-    "functions": 92.86,
+    "lines": 94.6,
+    "branches": 82.08,
+    "functions": 94.74,
     "uncovered": ""
   },
   "lcovTotals": {
     "linesFound": 833,
-    "linesHit": 776,
-    "branchesFound": 209,
-    "branchesHit": 170,
-    "functionsFound": 56,
-    "functionsHit": 52
+    "linesHit": 788,
+    "branchesFound": 212,
+    "branchesHit": 174,
+    "functionsFound": 57,
+    "functionsHit": 54
   },
   "files": [
     {
       "file": "app.mjs",
-      "lines": 89.63,
-      "branches": 78.26,
+      "lines": 90.09,
+      "branches": 79.01,
       "functions": 90,
-      "uncovered": "77-78 97-98 103 119-120 144-148 237-239 273-274 285-286 326-327 329-330 357-358 363-373 384-385 388 411-413 430-432"
+      "uncovered": "77-78 97-98 103 119-120 144-148 237-239 273-274 285-286 326-327 357-358 363-373 384-385 388 411-413 430-432"
     },
     {
       "file": "catalog.mjs",
@@ -42,10 +42,10 @@
     },
     {
       "file": "views.mjs",
-      "lines": 96.09,
-      "branches": 91.67,
-      "functions": 94.44,
-      "uncovered": "240-249"
+      "lines": 100,
+      "branches": 92.31,
+      "functions": 100,
+      "uncovered": ""
     }
   ]
 }

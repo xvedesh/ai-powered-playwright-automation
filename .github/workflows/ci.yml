@@ -102,6 +102,46 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  verify-isolated:
+    # The verifier's static review is a filter and its guards run inside the test process; neither
+    # is a sandbox. This job runs the same verifier gate inside a container with NO network (only
+    # loopback, which the local fixture needs), no secrets and no git credentials, which is the
+    # environment untrusted generated candidates need. Dependencies are installed on the host
+    # first; the image is pulled by CI (it is never pulled in local development).
+    name: AI test verifier in a network-less container
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Do not leave a token in .git/config inside the mounted workspace.
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install Node dependencies (host, with network)
+        run: npm ci
+
+      - name: Verify checked-in candidates with --network none
+        run: |
+          docker run --rm --network none \
+            --env CI=true \
+            --volume "$GITHUB_WORKSPACE:/work" --workdir /work \
+            mcr.microsoft.com/playwright:v1.59.1-noble \
+            npm run verify:ai-tests
+
+      - name: Upload verdicts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-isolated
+          path: ai-verification/reports/
+          if-no-files-found: warn
+          retention-days: 14
+
   external:
     name: External practice-site suite (opt-in)
     if: github.event_name == 'workflow_dispatch' && inputs.run_external_suite

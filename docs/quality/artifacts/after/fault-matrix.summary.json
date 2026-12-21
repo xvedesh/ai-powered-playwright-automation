@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-21T14:29:44.973Z",
+  "generatedAt": "2026-12-21T15:43:21.500Z",
   "lane": "local, synthetic fixture (fixtures/local-shop), chromium + API, retries=0",
   "control": {
     "ok": true,
-    "total": 30,
+    "total": 36,
     "failed": 0,
     "exitCode": 0,
-    "durationMs": 6981
+    "durationMs": 15630
   },
   "faults": [
     {
@@ -15,7 +15,7 @@
       "description": "Checkout summary, checkout page and order total add each line once at unit price, ignoring quantity. Cart line totals stay correct.",
       "detected": true,
       "exitCode": 1,
-      "total": 30,
+      "total": 36,
       "failedCount": 4,
       "failedTests": [
         {
@@ -55,7 +55,7 @@
         "expectedVsReceived": "Expected: 3550 | Received: 1900"
       },
       "globalErrors": [],
-      "durationMs": 7040
+      "durationMs": 16607
     },
     {
       "id": "catalog-price-drift-ui",
@@ -63,7 +63,7 @@
       "description": "The products page renders one product (id 3) with a price 100 higher than the productsList API returns.",
       "detected": true,
       "exitCode": 1,
-      "total": 30,
+      "total": 36,
       "failedCount": 1,
       "failedTests": [
         {
@@ -84,7 +84,7 @@
         "expectedVsReceived": "-     \"price\": 1200, / +     \"price\": 1300,"
       },
       "globalErrors": [],
-      "durationMs": 6698
+      "durationMs": 30485
     },
     {
       "id": "search-ignores-term",
@@ -92,7 +92,7 @@
       "description": "Search (API and UI) ignores the search term and returns the whole catalog.",
       "detected": true,
       "exitCode": 1,
-      "total": 30,
+      "total": 36,
       "failedCount": 2,
       "failedTests": [
         {
@@ -120,7 +120,7 @@
         "expectedVsReceived": "+   \"Linen Shirt\", / +   \"Summer Dress\", / +   \"Denim Jeans\", / +   \"Cotton Tshirt\", / +   \"Rain Jacket\","
       },
       "globalErrors": [],
-      "durationMs": 8306
+      "durationMs": 16662
     },
     {
       "id": "method-not-allowed-accepted",
@@ -128,7 +128,7 @@
       "description": "POST /api/productsList is answered like GET (responseCode 200 with products) instead of 405.",
       "detected": true,
       "exitCode": 1,
-      "total": 30,
+      "total": 36,
       "failedCount": 1,
       "failedTests": [
         {
@@ -149,7 +149,7 @@
         "expectedVsReceived": "Expected: 405 | Received: 200"
       },
       "globalErrors": [],
-      "durationMs": 6778
+      "durationMs": 22214
     },
     {
       "id": "cart-quantity-validation-missing",
@@ -157,7 +157,7 @@
       "description": "Cart API accepts quantity 0 and quantities above 99.",
       "detected": true,
       "exitCode": 1,
-      "total": 30,
+      "total": 36,
       "failedCount": 2,
       "failedTests": [
         {
@@ -170,7 +170,7 @@
           "title": "Local shop cart and checkout UI > invalid quantity is rejected in the UI and the cart stays empty",
           "class": "assertion-locator-missing",
           "location": "src/pages/ProductDetailPage.ts:105",
-          "expectedVsReceived": "Expected: /quantity must be an integer between 1 and 99/ | Received: (none)"
+          "expectedVsReceived": "Expected: /quantity must be an integer between 1 and 99/ | Received: <element(s) not found> after 5000ms"
         }
       ],
       "expectedDetectors": [
@@ -184,7 +184,7 @@
         "expectedVsReceived": "Expected: 400 | Received: 201"
       },
       "globalErrors": [],
-      "durationMs": 10929
+      "durationMs": 40721
     },
     {
       "id": "remove-from-cart-noop",
@@ -192,7 +192,7 @@
       "description": "DELETE /api/cart/items/:id answers 200 but leaves the line in the cart.",
       "detected": true,
       "exitCode": 1,
-      "total": 30,
+      "total": 36,
       "failedCount": 2,
       "failedTests": [
         {
@@ -220,7 +220,7 @@
         "expectedVsReceived": "+   1,"
       },
       "globalErrors": [],
-      "durationMs": 26081
+      "durationMs": 29167
     }
   ],
   "verdict": "PASS: control green and every seeded fault detected by its gap tests"

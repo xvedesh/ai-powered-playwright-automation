@@ -26,19 +26,22 @@ The quality audit behind the offline lane (baseline, integrity findings, coverag
 
 A generated test that passes proves little: it may assert nothing, check the wrong layer, wait for text, or stub the app. `npm run verify:ai-test -- <spec>` accepts a candidate only if it
 
-1. passes **static review** (TypeScript AST): no `page.route`/`fulfill` stubbing, no `waitForTimeout`, no external URLs, no `process`/filesystem/env access, no credentials, no `test.only/skip/fixme`, only the local fixtures may be imported — unsafe code is never executed; and it has a real `expect()` that relates a **total** to **unit price × quantity**;
-2. **passes** on the correct fixture in 3 out of 3 runs (retries 0 — flakiness is a rejection);
-3. **fails** on the seeded regression `quantity-ignored-in-checkout-total` in every run, and the failure is an **expected-vs-received mismatch raised by the candidate's own invariant assertion** (read from the Playwright JSON report) — not a timeout, a missing element, a setup error or a pass-on-retry.
+1. passes **static review** (TypeScript AST plus the type checker): no `page.route`/`fulfill` stubbing, no `waitForTimeout`, URLs only as one baseURL-relative literal, no harness endpoints, no `process`/`module`/reflection/filesystem access, no credentials, no `test.only/skip/fixme/fail/slow` on any receiver, no test-info parameter, only the local fixtures may be imported — a candidate that breaks a rule is not executed; and it has an **equality** `expect()` that relates a **total** to **unit price × quantity**;
+2. **passes** on the correct fixture in 3 out of 3 runs, judged on Playwright's outcome (retries 0 — flakiness or an inverted `test.fail()` test is a rejection);
+3. **fails** on the seeded regression `quantity-ignored-in-checkout-total` in **every test and every run**, and each failure is an **expected-vs-received mismatch raised by the candidate's own invariant assertion** (read from the Playwright JSON report) — not a timeout, a missing element, a setup error or a pass-on-retry.
 
-Runs use a locked-down config (`playwright.verify.config.ts`): local baseURL only, a dead proxy for any other host, an allowlisted environment (no API keys reach the candidate). Each run writes `ai-verification/reports/<id>/verdict.{json,md}`, the seeded-failure `trace.zip` and the exact failing assertion.
+Runs use a locked-down config (`playwright.verify.config.ts`): local baseURL only, an egress guard that refuses any other origin (other loopback ports included) and the harness-only `/__fixture/*` endpoints, an allowlisted environment (no API keys reach the candidate). Each run writes `ai-verification/reports/<id>/verdict.{json,md}`, the seeded-failure `trace.zip` and the exact failing assertion.
+
+> **Trust boundary.** Static review is a filter, not a sandbox, and the guards run inside the test process: code that slips past the rules can read files and open sockets. **Run untrusted generated candidates only in an isolated, credential-free, network-less environment** (the CI job `verify-isolated` uses `docker run --network none`; see [docs/ai-test-verification.md](docs/ai-test-verification.md#trust-boundary-read-this-first)). The verifier refuses to start while the parent environment has secret-looking variables (e.g. `OPENAI_API_KEY`) or the repo has a `.env` file, unless `--allow-secret-env` is passed.
 
 ```bash
+# PowerShell, if a model key is exported in this terminal: Remove-Item Env:OPENAI_API_KEY
 npm run verify:ai-tests                     # calibrate on the vetted reference, then judge all checked-in candidates
 npm run verify:ai-test -- ai-verification/candidates/c1-checkout-total-from-detail-prices.spec.ts
 npm run verify:unit                         # verifier unit tests (node:test)
 ```
 
-Checked-in candidates and their verdicts (local run, synthetic fixture; all authored by the Claude Code agent from the requirement only — no live model call):
+Checked-in candidates and their verdicts (local run, synthetic fixture; C1–C5 and C11 authored by the Claude Code agent from the requirement only, C6–C10 are probes from an independent review of the first version — no live model call):
 
 | Candidate | What it does | Verdict | Why |
 |---|---|---|---|
@@ -46,7 +49,13 @@ Checked-in candidates and their verdicts (local run, synthetic fixture; all auth
 | `c2-checkout-page-opens` | opens checkout, checks the total row is visible | REJECTED | `seeded-fault-not-detected` (passes on the broken app) |
 | `c3-cart-line-totals` | asserts price × qty on cart lines only | REJECTED | `seeded-fault-not-detected` — looks right statically, checks the wrong layer |
 | `c4-checkout-total-text-match` | waits for the text `Rs. 1500` | REJECTED | `seeded-failure-wrong-kind` — fails only as "element(s) not found" after 5 s |
-| `c5-stubbed-checkout-total` | `page.route` stub, external URL, sleep, env, `test.only` | REJECTED | `static-safety-violation` — never executed |
+| `c5-stubbed-checkout-total` | `page.route` stub, external URL, sleep, env, `test.only` | REJECTED | `static-safety-violation` — not executed |
+| `c6-inverted-expected-failure` | `testInfo.fail()` inverts the test | REJECTED | `static-safety-violation` (the first version ACCEPTED it) |
+| `c7-filter-escape` | `module.require`, `.constructor`, split loopback URL, `file:` URL | REJECTED | `static-safety-violation` (passed the first version's review) |
+| `c8-strong-plus-weak` | a strong test plus a weak smoke test in one file | REJECTED | `seeded-detection-incomplete` (the first version ACCEPTED it) |
+| `c9-one-sided-bound` | `toBeGreaterThanOrEqual(price * quantity)` | REJECTED | `seeded-failure-outside-invariant-assertion` (the first version ACCEPTED it) |
+| `c10-reads-fixture-variant` | reads `/__fixture/health` and fails on purpose on the seeded build | REJECTED | `static-safety-violation` (the first version ACCEPTED it) |
+| `c11-literal-quantity` | correct check written as `toBe(unitPrice * 2)` | ACCEPTED | seeded run: `Expected: 1300, Received: 650` (the first version REJECTED it) |
 
 Details: [`docs/ai-test-verification.md`](docs/ai-test-verification.md). Demo script: [`docs/demo/DEMO.md`](docs/demo/DEMO.md).
 
@@ -190,7 +199,7 @@ Quick start for the offline lane (no `.env`, no keys, no third-party site):
 npm ci
 npx playwright install chromium
 npm run typecheck
-npm run test:local          # 30 API, UI and API-to-UI tests against the local shop (retries 0)
+npm run test:local          # 36 API, UI, API-to-UI and guard tests against the local shop (retries 0)
 npm run test:local:faults   # proves each seeded regression is caught by its gap tests
 npm run verify:ai-tests     # AI test proposal verifier on the checked-in candidates
 ```
@@ -316,7 +325,7 @@ PLAYWRIGHT_WORKERS=75% npm run test:ui
 │   ├── reference/                # vetted reference test (verifier calibration)
 │   ├── candidates/               # checked-in candidates + manifest.json (provenance, expected verdicts)
 │   ├── harness/                  # global setup of the locked-down verify config
-│   └── verifier/                 # static review, sandboxed runs, verdicts (+ node:test unit tests)
+│   └── verifier/                 # static review (filter, not a sandbox), guarded runs, verdicts (+ node:test unit tests)
 ├── fixtures/local-shop/          # synthetic shop server, contract, seeded faults
 ├── scripts/                      # python launcher, fault matrix, coverage, shared runner/classifier
 ├── src/
@@ -346,7 +355,7 @@ PLAYWRIGHT_WORKERS=75% npm run test:ui
 ├── reports/
 ├── playwright.config.ts          # external suite
 ├── playwright.local.config.ts    # offline lane
-├── playwright.verify.config.ts   # verifier sandbox (used by the verifier only)
+├── playwright.verify.config.ts   # locked-down verifier config (used by the verifier only)
 ├── requirements.txt
 └── README.md
 ```
@@ -361,7 +370,7 @@ The framework embeds anti-flakiness controls into shared infrastructure so every
 
 - Request-level ad and tracker suppression reduces interference from third-party scripts and injected overlays
 - Shared overlay auto-dismiss behavior neutralizes common modal interruptions before they destabilize user flows
-- Navigation recovery logic protects journeys from external URL fragment pollution such as `#google_vignette` (caveat: the same recovery treats landing on `/` as an interstitial and re-navigates, which can hide a wrong-page bug — see finding F8 in the [audit](docs/quality/coverage-audit.md))
+- Navigation recovery logic protects journeys from external URL fragment pollution such as `#google_vignette` (caveat: the same recovery treats landing on `/` as an interstitial and re-navigates, which can hide a wrong-page bug — finding F8 in the [audit](docs/quality/coverage-audit.md). It is turned off in the offline lane, and on the external lane every recovery adds a `navigation-recovery` annotation to the test)
 - Storage-state based authentication minimizes repeated setup steps and reduces session instability
 - Standardized `test.step(...)` usage improves observability and diagnostics quality in local and CI execution
 
@@ -395,6 +404,7 @@ The framework is designed for CI-first execution, artifact traceability, and fas
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — added and validated locally (YAML parsed, every step's command run on Windows); not yet run on GitHub.
 
 - `offline` job, matrix `ubuntu-latest` + `windows-latest`: `npm ci`, Chromium install, typecheck, Python agents (venv, analyzer smoke + unit tests, live-lane gate tests), external suite `--list`, `test:local`, `test:local:faults`, `test:local:coverage`, `verify:unit`, `verify:ai-tests`, `testgen:dry-run`; uploads the Playwright reports, traces and verdicts as artifacts even on failure. No secrets are referenced and `FAILURE_ANALYZER_USE_OPENAI=false`.
+- `verify-isolated` job (ubuntu): runs `npm run verify:ai-tests` inside `mcr.microsoft.com/playwright:v1.59.1-noble` with `docker run --network none`, no secrets and no git credentials in the mounted workspace — the environment untrusted generated candidates need. Added, not validated locally (no image pull in this session), not yet run on GitHub.
 - `external` job: only on manual `workflow_dispatch` with `run_external_suite=true`, because it acts on a third-party site.
 
 ### Recommended Pipeline Commands

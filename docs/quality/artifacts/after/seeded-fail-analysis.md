@@ -39,7 +39,7 @@
 - File: api/cart-checkout-api.spec.ts
 - Retry index: 0
 - Final status: unexpected
-- Duration: 177 ms
+- Duration: 163 ms
 - Failure type: assertion mismatch, network/API issue, browser-specific issue
 - Confidence: high
 - Ownership: unclear/shared
@@ -48,7 +48,7 @@
 - Alternative possibilities: network/API issue, browser-specific issue
 - Key error lines: ['Error: Checkout total must equal the sum of unit price x quantity over all lines.', '\x1b[2mexpect(\x1b[22m\x1b[31mreceived\x1b[39m\x1b[2m).\x1b[22mtoBe\x1b[2m(\x1b[22m\x1b[32mexpected\x1b[39m\x1b[2m) // Object.is equality\x1b[22m', 'Expected: \x1b[32m3550\x1b[39m', 'Received: \x1b[31m1900\x1b[39m', 'at <repo>\\tests\\local-shop\\api\\cart-checkout-api.spec.ts:131:105']
 - Stack trace fragments: ['at <repo>\\tests\\local-shop\\api\\cart-checkout-api.spec.ts:131:105']
-- Log fragments: ['[2026-12-21T14:30:03+00:00] Wrapper started', '[2026-12-21T14:30:03+00:00] Command: C:\\Program Files\\nodejs\\npx.CMD playwright test -c playwright.local.config.ts', '\x1b[2m[WebServer] \x1b[22m[local-shop] local-shop@1.0.0 listening on http://127.0.0.1:4300 (SEEDED FAULT ACTIVE: quantity-ignored-in-checkout-total (test-only variant))', '[local-shop] local-shop@1.0.0 at http://127.0.0.1:4300: SEEDED FAULT "quantity-ignored-in-checkout-total" (test-only variant)', 'Running 30 tests using 8 workers', 'ok 2 [local-api] › tests\\local-shop\\api\\cart-checkout-api.spec.ts:80:7 › Local shop cart and checkout API › updating a line quantity reprices it (105ms)']
+- Log fragments: ['[2026-12-21T15:44:17+00:00] Wrapper started', '[2026-12-21T15:44:17+00:00] Command: C:\\Program Files\\nodejs\\npx.CMD playwright test -c playwright.local.config.ts', '\x1b[2m[WebServer] \x1b[22m[local-shop] local-shop@1.0.0 listening on http://127.0.0.1:4300 (SEEDED FAULT ACTIVE: quantity-ignored-in-checkout-total (test-only variant))', '[local-shop] local-shop@1.0.0 at http://127.0.0.1:4300: SEEDED FAULT "quantity-ignored-in-checkout-total" (test-only variant)', 'Running 36 tests using 8 workers', 'ok 1 [local-api] › tests\\local-shop\\api\\cart-checkout-api.spec.ts:9:7 › Local shop cart and checkout API › adding a line prices it as unit price x quantity (111ms)']
 - Attachment references: [{'path': '<repo>\\test-results\\local-shop\\api-cart-checkout-api-Loca-32a1b-um-of-unit-price-x-quantity-local-api\\error-context.md', 'exists': 'true', 'type': 'md'}, {'path': '<repo>\\test-results\\local-shop\\api-cart-checkout-api-Loca-32a1b-um-of-unit-price-x-quantity-local-api\\trace.zip', 'exists': 'true', 'type': 'zip'}]
 - Artifact paths: ['<repo>\\test-results\\local-shop\\api-cart-checkout-api-Loca-32a1b-um-of-unit-price-x-quantity-local-api\\error-context.md', '<repo>\\test-results\\local-shop\\api-cart-checkout-api-Loca-32a1b-um-of-unit-price-x-quantity-local-api\\trace.zip']
 - Retry behavior: ['retry=0 status=failed']
@@ -61,7 +61,7 @@
 - File: api/cart-checkout-api.spec.ts
 - Retry index: 0
 - Final status: unexpected
-- Duration: 178 ms
+- Duration: 174 ms
 - Failure type: assertion mismatch, network/API issue, browser-specific issue
 - Confidence: high
 - Ownership: unclear/shared
@@ -70,7 +70,7 @@
 - Alternative possibilities: network/API issue, browser-specific issue
 - Key error lines: ['Error: The order total must equal 2 x 1200 + 5 x 400 for this cart.', '\x1b[2mexpect(\x1b[22m\x1b[31mreceived\x1b[39m\x1b[2m).\x1b[22mtoBe\x1b[2m(\x1b[22m\x1b[32mexpected\x1b[39m\x1b[2m) // Object.is equality\x1b[22m', 'Expected: \x1b[32m4400\x1b[39m', 'Received: \x1b[31m1600\x1b[39m', 'at <repo>\\tests\\local-shop\\api\\cart-checkout-api.spec.ts:152:89']
 - Stack trace fragments: ['at <repo>\\tests\\local-shop\\api\\cart-checkout-api.spec.ts:152:89']
-- Log fragments: ['[2026-12-21T14:30:03+00:00] Wrapper started', '[2026-12-21T14:30:03+00:00] Command: C:\\Program Files\\nodejs\\npx.CMD playwright test -c playwright.local.config.ts', '\x1b[2m[WebServer] \x1b[22m[local-shop] local-shop@1.0.0 listening on http://127.0.0.1:4300 (SEEDED FAULT ACTIVE: quantity-ignored-in-checkout-total (test-only variant))', '[local-shop] local-shop@1.0.0 at http://127.0.0.1:4300: SEEDED FAULT "quantity-ignored-in-checkout-total" (test-only variant)', 'Running 30 tests using 8 workers', 'ok 2 [local-api] › tests\\local-shop\\api\\cart-checkout-api.spec.ts:80:7 › Local shop cart and checkout API › updating a line quantity reprices it (105ms)']
+- Log fragments: ['[2026-12-21T15:44:17+00:00] Wrapper started', '[2026-12-21T15:44:17+00:00] Command: C:\\Program Files\\nodejs\\npx.CMD playwright test -c playwright.local.config.ts', '\x1b[2m[WebServer] \x1b[22m[local-shop] local-shop@1.0.0 listening on http://127.0.0.1:4300 (SEEDED FAULT ACTIVE: quantity-ignored-in-checkout-total (test-only variant))', '[local-shop] local-shop@1.0.0 at http://127.0.0.1:4300: SEEDED FAULT "quantity-ignored-in-checkout-total" (test-only variant)', 'Running 36 tests using 8 workers', 'ok 1 [local-api] › tests\\local-shop\\api\\cart-checkout-api.spec.ts:9:7 › Local shop cart and checkout API › adding a line prices it as unit price x quantity (111ms)']
 - Attachment references: [{'path': '<repo>\\test-results\\local-shop\\api-cart-checkout-api-Loca-98806--total-and-empties-the-cart-local-api\\error-context.md', 'exists': 'true', 'type': 'md'}, {'path': '<repo>\\test-results\\local-shop\\api-cart-checkout-api-Loca-98806--total-and-empties-the-cart-local-api\\trace.zip', 'exists': 'true', 'type': 'zip'}]
 - Artifact paths: ['<repo>\\test-results\\local-shop\\api-cart-checkout-api-Loca-98806--total-and-empties-the-cart-local-api\\error-context.md', '<repo>\\test-results\\local-shop\\api-cart-checkout-api-Loca-98806--total-and-empties-the-cart-local-api\\trace.zip']
 - Retry behavior: ['retry=0 status=failed']
@@ -83,16 +83,16 @@
 - File: ui/cart-checkout-ui.spec.ts
 - Retry index: 0
 - Final status: unexpected
-- Duration: 1790 ms
-- Failure type: assertion mismatch, navigation/load issue, likely product defect
+- Duration: 1751 ms
+- Failure type: assertion mismatch, navigation/load issue, browser-specific issue
 - Confidence: high
 - Ownership: unclear/shared
 - Likely root cause: assertion mismatch
 - Why this is likely: The strongest signal points to assertion mismatch because the failure evidence is centered on 'Error: Checkout Total Amount must equal the sum of unit price x quantity.' and the failing execution occurred in project 'local-chromium'.
-- Alternative possibilities: navigation/load issue, likely product defect
+- Alternative possibilities: navigation/load issue, browser-specific issue
 - Key error lines: ['Error: Checkout Total Amount must equal the sum of unit price x quantity.', '\x1b[2mexpect(\x1b[22m\x1b[31mreceived\x1b[39m\x1b[2m).\x1b[22mtoBe\x1b[2m(\x1b[22m\x1b[32mexpected\x1b[39m\x1b[2m) // Object.is equality\x1b[22m', 'Expected: \x1b[32m2800\x1b[39m', 'Received: \x1b[31m1150\x1b[39m', 'at <repo>\\tests\\local-shop\\ui\\cart-checkout-ui.spec.ts:54:121', 'at <repo>\\tests\\local-shop\\ui\\cart-checkout-ui.spec.ts:46:5']
 - Stack trace fragments: ['at <repo>\\tests\\local-shop\\ui\\cart-checkout-ui.spec.ts:54:121', 'at <repo>\\tests\\local-shop\\ui\\cart-checkout-ui.spec.ts:46:5']
-- Log fragments: ['[2026-12-21T14:30:03+00:00] Wrapper started', '[2026-12-21T14:30:03+00:00] Command: C:\\Program Files\\nodejs\\npx.CMD playwright test -c playwright.local.config.ts', '\x1b[2m[WebServer] \x1b[22m[local-shop] local-shop@1.0.0 listening on http://127.0.0.1:4300 (SEEDED FAULT ACTIVE: quantity-ignored-in-checkout-total (test-only variant))', '[local-shop] local-shop@1.0.0 at http://127.0.0.1:4300: SEEDED FAULT "quantity-ignored-in-checkout-total" (test-only variant)', 'Running 30 tests using 8 workers', 'ok 2 [local-api] › tests\\local-shop\\api\\cart-checkout-api.spec.ts:80:7 › Local shop cart and checkout API › updating a line quantity reprices it (105ms)']
+- Log fragments: ['[2026-12-21T15:44:17+00:00] Wrapper started', '[2026-12-21T15:44:17+00:00] Command: C:\\Program Files\\nodejs\\npx.CMD playwright test -c playwright.local.config.ts', '\x1b[2m[WebServer] \x1b[22m[local-shop] local-shop@1.0.0 listening on http://127.0.0.1:4300 (SEEDED FAULT ACTIVE: quantity-ignored-in-checkout-total (test-only variant))', '[local-shop] local-shop@1.0.0 at http://127.0.0.1:4300: SEEDED FAULT "quantity-ignored-in-checkout-total" (test-only variant)', 'Running 36 tests using 8 workers', 'ok 1 [local-api] › tests\\local-shop\\api\\cart-checkout-api.spec.ts:9:7 › Local shop cart and checkout API › adding a line prices it as unit price x quantity (111ms)']
 - Attachment references: [{'path': '<repo>\\test-results\\local-shop\\ui-cart-checkout-ui-Local--31aa0-als-sum-of-cart-line-totals-local-chromium\\test-failed-1.png', 'exists': 'true', 'type': 'png'}, {'path': '<repo>\\test-results\\local-shop\\ui-cart-checkout-ui-Local--31aa0-als-sum-of-cart-line-totals-local-chromium\\error-context.md', 'exists': 'true', 'type': 'md'}, {'path': '<repo>\\test-results\\local-shop\\ui-cart-checkout-ui-Local--31aa0-als-sum-of-cart-line-totals-local-chromium\\trace.zip', 'exists': 'true', 'type': 'zip'}]
 - Artifact paths: ['<repo>\\test-results\\local-shop\\ui-cart-checkout-ui-Local--31aa0-als-sum-of-cart-line-totals-local-chromium\\test-failed-1.png', '<repo>\\test-results\\local-shop\\ui-cart-checkout-ui-Local--31aa0-als-sum-of-cart-line-totals-local-chromium\\error-context.md', '<repo>\\test-results\\local-shop\\ui-cart-checkout-ui-Local--31aa0-als-sum-of-cart-line-totals-local-chromium\\trace.zip']
 - Retry behavior: ['retry=0 status=failed']
@@ -105,16 +105,16 @@
 - File: ui/cart-checkout-ui.spec.ts
 - Retry index: 0
 - Final status: unexpected
-- Duration: 624 ms
-- Failure type: assertion mismatch, navigation/load issue, timeout
+- Duration: 855 ms
+- Failure type: assertion mismatch, navigation/load issue, browser-specific issue
 - Confidence: high
 - Ownership: unclear/shared
 - Likely root cause: assertion mismatch
 - Why this is likely: The strongest signal points to assertion mismatch because the failure evidence is centered on 'Error: Checkout total must be 2 x 2200 + 1 x 750.' and the failing execution occurred in project 'local-chromium'.
-- Alternative possibilities: navigation/load issue, timeout
+- Alternative possibilities: navigation/load issue, browser-specific issue
 - Key error lines: ['Error: Checkout total must be 2 x 2200 + 1 x 750.', '\x1b[2mexpect(\x1b[22m\x1b[31mreceived\x1b[39m\x1b[2m).\x1b[22mtoBe\x1b[2m(\x1b[22m\x1b[32mexpected\x1b[39m\x1b[2m) // Object.is equality\x1b[22m', 'Expected: \x1b[32m5150\x1b[39m', 'Received: \x1b[31m2950\x1b[39m', 'at <repo>\\tests\\local-shop\\ui\\cart-checkout-ui.spec.ts:89:73']
 - Stack trace fragments: ['at <repo>\\tests\\local-shop\\ui\\cart-checkout-ui.spec.ts:89:73']
-- Log fragments: ['[2026-12-21T14:30:03+00:00] Wrapper started', '[2026-12-21T14:30:03+00:00] Command: C:\\Program Files\\nodejs\\npx.CMD playwright test -c playwright.local.config.ts', '\x1b[2m[WebServer] \x1b[22m[local-shop] local-shop@1.0.0 listening on http://127.0.0.1:4300 (SEEDED FAULT ACTIVE: quantity-ignored-in-checkout-total (test-only variant))', '[local-shop] local-shop@1.0.0 at http://127.0.0.1:4300: SEEDED FAULT "quantity-ignored-in-checkout-total" (test-only variant)', 'Running 30 tests using 8 workers', 'ok 2 [local-api] › tests\\local-shop\\api\\cart-checkout-api.spec.ts:80:7 › Local shop cart and checkout API › updating a line quantity reprices it (105ms)']
+- Log fragments: ['[2026-12-21T15:44:17+00:00] Wrapper started', '[2026-12-21T15:44:17+00:00] Command: C:\\Program Files\\nodejs\\npx.CMD playwright test -c playwright.local.config.ts', '\x1b[2m[WebServer] \x1b[22m[local-shop] local-shop@1.0.0 listening on http://127.0.0.1:4300 (SEEDED FAULT ACTIVE: quantity-ignored-in-checkout-total (test-only variant))', '[local-shop] local-shop@1.0.0 at http://127.0.0.1:4300: SEEDED FAULT "quantity-ignored-in-checkout-total" (test-only variant)', 'Running 36 tests using 8 workers', 'ok 1 [local-api] › tests\\local-shop\\api\\cart-checkout-api.spec.ts:9:7 › Local shop cart and checkout API › adding a line prices it as unit price x quantity (111ms)']
 - Attachment references: [{'path': '<repo>\\test-results\\local-shop\\ui-cart-checkout-ui-Local--4658e-ion-with-the-checkout-total-local-chromium\\test-failed-1.png', 'exists': 'true', 'type': 'png'}, {'path': '<repo>\\test-results\\local-shop\\ui-cart-checkout-ui-Local--4658e-ion-with-the-checkout-total-local-chromium\\error-context.md', 'exists': 'true', 'type': 'md'}, {'path': '<repo>\\test-results\\local-shop\\ui-cart-checkout-ui-Local--4658e-ion-with-the-checkout-total-local-chromium\\trace.zip', 'exists': 'true', 'type': 'zip'}]
 - Artifact paths: ['<repo>\\test-results\\local-shop\\ui-cart-checkout-ui-Local--4658e-ion-with-the-checkout-total-local-chromium\\test-failed-1.png', '<repo>\\test-results\\local-shop\\ui-cart-checkout-ui-Local--4658e-ion-with-the-checkout-total-local-chromium\\error-context.md', '<repo>\\test-results\\local-shop\\ui-cart-checkout-ui-Local--4658e-ion-with-the-checkout-total-local-chromium\\trace.zip']
 - Retry behavior: ['retry=0 status=failed']

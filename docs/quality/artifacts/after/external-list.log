@@ -1,4 +1,8 @@
-[... trimmed to last 60 lines ...]
+
+> ai-powered-playwright-automation@1.0.0 test:external:list
+> playwright test --list
+
+Listing tests:
   [setup] › setup\auth.setup.ts:8:6 › establish reusable storage state
   [api] › api-tests\products.spec.ts:3:5 › should get products list via API
   [integration-chromium] › integration-tests\products-api-ui.spec.ts:4:5 › product from API should be visible in UI
@@ -57,4 +61,4 @@
   [firefox] › ui-tests\navigation-contact.spec.ts:73:7 › Automation Exercise navigation and footer scenarios › Test Case 25: Verify Scroll Up using Arrow button and Scroll Down functionality
   [firefox] › ui-tests\navigation-contact.spec.ts:88:7 › Automation Exercise navigation and footer scenarios › Test Case 26: Verify Scroll Up without Arrow button and Scroll Down functionality
 Total: 57 tests in 8 files
-list exit=0
+test:external:list exit=0

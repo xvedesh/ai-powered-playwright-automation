@@ -9,7 +9,7 @@ PROBE url after expectProductDetailsVisible = /product_details/1
 
   1 passed (10.0s)
 
-## F10: CartPage.removeProductAt positional locator
+## F9: CartPage.removeProductAt positional locator
 ## baseline removeProductAt (positional nth locator)
   ok 1 [local-chromium] › tests\local-shop\ui\cart-checkout-ui.spec.ts:58:7 › Local shop cart and checkout UI › removing a product in the UI updates the cart (10.6s)
   1 passed (12.5s)

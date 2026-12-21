@@ -2,42 +2,49 @@
 > ai-powered-playwright-automation@1.0.0 test:local:seeded
 > node scripts/python.mjs --offline --env LOCAL_SHOP_SEEDED_FAULT=quantity-ignored-in-checkout-total -m agents.failure_agent.run_with_analysis --mode local --playwright-report artifacts/local-shop/playwright-report.json --test-results test-results/local-shop --output-md reports/local-shop/fail-analysis.md --output-json reports/local-shop/fail-analysis.json --status-file reports/local-shop/fail-analysis.status.json --log-file artifacts/local-shop/playwright-run.log -- -c playwright.local.config.ts
 
-[2026-12-21T14:30:03+00:00] Running: C:\Program Files\nodejs\npx.CMD playwright test -c playwright.local.config.ts
+[2026-12-21T15:44:17+00:00] Running: C:\Program Files\nodejs\npx.CMD playwright test -c playwright.local.config.ts
 [WebServer] [local-shop] local-shop@1.0.0 listening on http://127.0.0.1:4300 (SEEDED FAULT ACTIVE: quantity-ignored-in-checkout-total (test-only variant))
 [local-shop] local-shop@1.0.0 at http://127.0.0.1:4300: SEEDED FAULT "quantity-ignored-in-checkout-total" (test-only variant)
 
-Running 30 tests using 8 workers
+Running 36 tests using 8 workers
 
-  ok  2 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:80:7 › Local shop cart and checkout API › updating a line quantity reprices it (105ms)
-  ok  1 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:64:7 › Local shop cart and checkout API › rejects unknown products and malformed bodies (146ms)
-  ok  4 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:30:7 › Local shop cart and checkout API › accepts the quantity boundaries 1 and 99 (124ms)
-  ok 10 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:134:7 › Local shop cart and checkout API › checkout and order placement are refused for an empty cart (409) (38ms)
-  ok  3 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:21:7 › Local shop cart and checkout API › adding the same product twice accumulates the quantity (234ms)
-  ok  5 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:41:7 › Local shop cart and checkout API › rejects out-of-range or non-integer quantities (221ms)
-  ok  6 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:9:7 › Local shop cart and checkout API › adding a line prices it as unit price x quantity (208ms)
-  ok 13 [local-api] › tests\local-shop\api\catalog-contract.spec.ts:20:7 › Local shop catalog API contract › POST to productsList is rejected with responseCode 405 (29ms)
-  ok  7 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:88:7 › Local shop cart and checkout API › removing a line deletes it and reprices the cart (229ms)
-  ok 12 [local-api] › tests\local-shop\api\catalog-contract.spec.ts:8:7 › Local shop catalog API contract › productsList returns the full synthetic catalog with a valid product contract (122ms)
-  ok 15 [local-api] › tests\local-shop\api\catalog-contract.spec.ts:64:7 › Local shop catalog API contract › searchProduct without search_product answers responseCode 400 (48ms)
-  ok 14 [local-api] › tests\local-shop\api\catalog-contract.spec.ts:29:7 › Local shop catalog API contract › brandsList returns each brand once and rejects PUT with 405 (62ms)
-  ok 18 [local-api] › tests\local-shop\api\catalog-contract.spec.ts:96:7 › Local shop catalog API contract › unknown API routes and unsupported methods answer JSON errors (35ms)
-  x   9 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:115:7 › Local shop cart and checkout API › checkout summary total equals sum of unit price x quantity (177ms)
-  ok 17 [local-api] › tests\local-shop\api\catalog-contract.spec.ts:78:7 › Local shop catalog API contract › product details endpoint returns 200 for a known id, 404 for unknown and 400 for a malformed id (59ms)
-  ok  8 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:100:7 › Local shop cart and checkout API › carts are isolated per client session (387ms)
-  ok 16 [local-api] › tests\local-shop\api\catalog-contract.spec.ts:45:7 › Local shop catalog API contract › searchProduct returns only products matching the term (145ms)
-  x  11 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:143:7 › Local shop cart and checkout API › placing an order freezes the checkout total and empties the cart (178ms)
-  ok 19 [local-chromium] › tests\local-shop\integration\catalog-api-ui.spec.ts:23:7 › Local shop API-to-UI consistency › UI search shows exactly the API search results (1.0s)
-  ok 22 [local-chromium] › tests\local-shop\integration\catalog-api-ui.spec.ts:39:7 › Local shop API-to-UI consistency › items added through the API appear in the UI cart with correct line totals (877ms)
-  ok 24 [local-chromium] › tests\local-shop\ui\cart-checkout-ui.spec.ts:73:7 › Local shop cart and checkout UI › invalid quantity is rejected in the UI and the cart stays empty (620ms)
-  ok 20 [local-chromium] › tests\local-shop\ui\cart-checkout-ui.spec.ts:4:7 › Local shop cart and checkout UI › cart shows unit price, quantity and line total for each product (1.3s)
-  ok 25 [local-chromium] › tests\local-shop\ui\cart-checkout-ui.spec.ts:58:7 › Local shop cart and checkout UI › removing a product in the UI updates the cart (959ms)
-  ok 30 [local-chromium] › tests\local-shop\ui\catalog-ui.spec.ts:38:7 › Local shop catalog UI › unknown product page answers 404 (341ms)
-  ok 23 [local-chromium] › tests\local-shop\integration\catalog-api-ui.spec.ts:6:7 › Local shop API-to-UI consistency › every API product is listed in the UI catalog with the same price (1.5s)
-  ok 28 [local-chromium] › tests\local-shop\ui\catalog-ui.spec.ts:6:7 › Local shop catalog UI › product detail page shows the API name, price and brand (663ms)
-  ok 29 [local-chromium] › tests\local-shop\ui\catalog-ui.spec.ts:22:7 › Local shop catalog UI › brand filter lists only products of that brand (614ms)
-  ok 26 [local-chromium] › tests\local-shop\integration\catalog-api-ui.spec.ts:53:7 › Local shop API-to-UI consistency › quantity chosen in the UI is what the cart API stores (842ms)
-  x  27 [local-chromium] › tests\local-shop\ui\cart-checkout-ui.spec.ts:82:7 › Local shop cart and checkout UI › placing an order shows a confirmation with the checkout total (624ms)
-  x  21 [local-chromium] › tests\local-shop\ui\cart-checkout-ui.spec.ts:29:7 › Local shop cart and checkout UI › checkout page total amount equals sum of cart line totals (1.8s)
+  ok  1 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:9:7 › Local shop cart and checkout API › adding a line prices it as unit price x quantity (111ms)
+  ok  2 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:21:7 › Local shop cart and checkout API › adding the same product twice accumulates the quantity (136ms)
+  ok  5 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:30:7 › Local shop cart and checkout API › accepts the quantity boundaries 1 and 99 (118ms)
+  ok  4 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:88:7 › Local shop cart and checkout API › removing a line deletes it and reprices the cart (143ms)
+  ok 10 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:134:7 › Local shop cart and checkout API › checkout and order placement are refused for an empty cart (409) (36ms)
+  ok  7 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:64:7 › Local shop cart and checkout API › rejects unknown products and malformed bodies (142ms)
+  ok  6 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:80:7 › Local shop cart and checkout API › updating a line quantity reprices it (209ms)
+  ok 13 [local-api] › tests\local-shop\api\catalog-contract.spec.ts:20:7 › Local shop catalog API contract › POST to productsList is rejected with responseCode 405 (43ms)
+  ok  3 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:41:7 › Local shop cart and checkout API › rejects out-of-range or non-integer quantities (255ms)
+  ok 14 [local-api] › tests\local-shop\api\catalog-contract.spec.ts:29:7 › Local shop catalog API contract › brandsList returns each brand once and rejects PUT with 405 (57ms)
+  ok 12 [local-api] › tests\local-shop\api\catalog-contract.spec.ts:8:7 › Local shop catalog API contract › productsList returns the full synthetic catalog with a valid product contract (125ms)
+  ok 16 [local-api] › tests\local-shop\api\catalog-contract.spec.ts:64:7 › Local shop catalog API contract › searchProduct without search_product answers responseCode 400 (38ms)
+  ok  8 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:100:7 › Local shop cart and checkout API › carts are isolated per client session (259ms)
+  ok 17 [local-api] › tests\local-shop\api\catalog-contract.spec.ts:96:7 › Local shop catalog API contract › unknown API routes and unsupported methods answer JSON errors (42ms)
+  x   9 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:115:7 › Local shop cart and checkout API › checkout summary total equals sum of unit price x quantity (163ms)
+  ok 18 [local-api] › tests\local-shop\api\catalog-contract.spec.ts:78:7 › Local shop catalog API contract › product details endpoint returns 200 for a known id, 404 for unknown and 400 for a malformed id (59ms)
+  x  11 [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:143:7 › Local shop cart and checkout API › placing an order freezes the checkout total and empties the cart (174ms)
+  ok 15 [local-api] › tests\local-shop\api\catalog-contract.spec.ts:45:7 › Local shop catalog API contract › searchProduct returns only products matching the term (161ms)
+  ok 24 [local-chromium] › tests\local-shop\integration\egress-guard.spec.ts:9:7 › Local shop egress guard › API request context refuses another loopback port and a split-literal URL (73ms)
+  ok 23 [local-chromium] › tests\local-shop\integration\egress-guard.spec.ts:21:7 › Local shop egress guard › harness-only /__fixture endpoints are refused to page.request and the browser (1.2s)
+  ok 26 [local-chromium] › tests\local-shop\integration\egress-guard.spec.ts:34:7 › Local shop egress guard › the public surface stays reachable (1.2s)
+  ok 25 [local-chromium] › tests\local-shop\integration\egress-guard.spec.ts:29:7 › Local shop egress guard › browser requests to another origin are aborted and recorded (1.4s)
+  ok 21 [local-chromium] › tests\local-shop\integration\catalog-api-ui.spec.ts:39:7 › Local shop API-to-UI consistency › items added through the API appear in the UI cart with correct line totals (1.5s)
+  ok 22 [local-chromium] › tests\local-shop\integration\catalog-api-ui.spec.ts:53:7 › Local shop API-to-UI consistency › quantity chosen in the UI is what the cart API stores (1.6s)
+  ok 20 [local-chromium] › tests\local-shop\integration\catalog-api-ui.spec.ts:23:7 › Local shop API-to-UI consistency › UI search shows exactly the API search results (1.6s)
+  ok 19 [local-chromium] › tests\local-shop\integration\catalog-api-ui.spec.ts:6:7 › Local shop API-to-UI consistency › every API product is listed in the UI catalog with the same price (1.9s)
+  ok 27 [local-chromium] › tests\local-shop\ui\cart-checkout-ui.spec.ts:4:7 › Local shop cart and checkout UI › cart shows unit price, quantity and line total for each product (2.0s)
+  ok 33 [local-chromium] › tests\local-shop\ui\catalog-ui.spec.ts:22:7 › Local shop catalog UI › brand filter lists only products of that brand (671ms)
+  ok 32 [local-chromium] › tests\local-shop\ui\catalog-ui.spec.ts:6:7 › Local shop catalog UI › product detail page shows the API name, price and brand (873ms)
+  ok 34 [local-chromium] › tests\local-shop\ui\catalog-ui.spec.ts:38:7 › Local shop catalog UI › unknown product page answers 404 (686ms)
+  ok 30 [local-chromium] › tests\local-shop\ui\cart-checkout-ui.spec.ts:73:7 › Local shop cart and checkout UI › invalid quantity is rejected in the UI and the cart stays empty (1.1s)
+  x  31 [local-chromium] › tests\local-shop\ui\cart-checkout-ui.spec.ts:82:7 › Local shop cart and checkout UI › placing an order shows a confirmation with the checkout total (855ms)
+  ok 29 [local-chromium] › tests\local-shop\ui\cart-checkout-ui.spec.ts:58:7 › Local shop cart and checkout UI › removing a product in the UI updates the cart (1.7s)
+  x  28 [local-chromium] › tests\local-shop\ui\cart-checkout-ui.spec.ts:29:7 › Local shop cart and checkout UI › checkout page total amount equals sum of cart line totals (1.8s)
+  ok 35 [local-chromium] › tests\local-shop\ui\navigation-recovery.spec.ts:8:7 › Navigation recovery › is off in the local lane: landing on the wrong page fails (8.3s)
+[navigation-recovery] ProductDetailPage: landed on /; navigated to /product_details/1
+  ok 36 [local-chromium] › tests\local-shop\ui\navigation-recovery.spec.ts:15:7 › Navigation recovery › when enabled (live lane), it masks the wrong page and leaves an annotation (8.4s)
 
 
   1) [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:115:7 › Local shop cart and checkout API › checkout summary total equals sum of unit price x quantity 
@@ -166,14 +173,14 @@ Running 30 tests using 8 workers
     [local-api] › tests\local-shop\api\cart-checkout-api.spec.ts:143:7 › Local shop cart and checkout API › placing an order freezes the checkout total and empties the cart 
     [local-chromium] › tests\local-shop\ui\cart-checkout-ui.spec.ts:29:7 › Local shop cart and checkout UI › checkout page total amount equals sum of cart line totals 
     [local-chromium] › tests\local-shop\ui\cart-checkout-ui.spec.ts:82:7 › Local shop cart and checkout UI › placing an order shows a confirmation with the checkout total 
-  26 passed (7.4s)
-[2026-12-21T14:30:15+00:00] Playwright finished with exit code 1
-[2026-12-21T14:30:15+00:00] Starting failure analyzer
-[2026-12-21T14:30:15+00:00] Analysis status file: reports\local-shop\fail-analysis.status.json
-[2026-12-21T14:30:15+00:00] AI report generation is synchronous. If OpenAI enrichment is enabled, allow up to 45s for the summary layer.
+  32 passed (15.5s)
+[2026-12-21T15:44:38+00:00] Playwright finished with exit code 1
+[2026-12-21T15:44:38+00:00] Starting failure analyzer
+[2026-12-21T15:44:38+00:00] Analysis status file: reports\local-shop\fail-analysis.status.json
+[2026-12-21T15:44:38+00:00] AI report generation is synchronous. If OpenAI enrichment is enabled, allow up to 45s for the summary layer.
 Failure analysis report written to reports\local-shop\fail-analysis.md
 Machine-readable report written to reports\local-shop\fail-analysis.json
-[2026-12-21T14:30:15+00:00] Analyzer outputs: md_updated=True json_updated=True
-[2026-12-21T14:30:15+00:00] Markdown report: reports\local-shop\fail-analysis.md
-[2026-12-21T14:30:15+00:00] JSON report: reports\local-shop\fail-analysis.json
-test:local:seeded exit=1
+[2026-12-21T15:44:38+00:00] Analyzer outputs: md_updated=True json_updated=True
+[2026-12-21T15:44:38+00:00] Markdown report: reports\local-shop\fail-analysis.md
+[2026-12-21T15:44:38+00:00] JSON report: reports\local-shop\fail-analysis.json
+test:local:seeded exit=1 (expected 1)
