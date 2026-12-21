@@ -1,0 +1,128 @@
+name: CI
+
+# Offline lane: deterministic, self-contained (local shop fixture), no secrets, no model calls.
+# External lane: the original third-party practice-site suite, manual opt-in only.
+
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_external_suite:
+        description: 'Also run the external suite against automationexercise.com (third-party site: registers throwaway accounts, submits forms, places test orders).'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The failure analyzer never calls a model in CI; no OPENAI_API_KEY is provided.
+  FAILURE_ANALYZER_USE_OPENAI: 'false'
+  PLAYWRIGHT_WORKERS: '2'
+
+jobs:
+  offline:
+    name: Offline lane (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Install Chromium (Linux, with OS dependencies)
+        if: runner.os == 'Linux'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Chromium (Windows)
+        if: runner.os == 'Windows'
+        run: npx playwright install chromium
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Python analyzer - venv, smoke test, unit tests
+        run: |
+          npm run python:setup
+          npm run analyzer:test
+          npm run analyzer:unit
+
+      - name: External suite inventory (list only, no network)
+        run: npm run test:external:list
+
+      - name: Local shop suite - API, UI, API-to-UI (retries=0)
+        run: npm run test:local
+
+      - name: Fault matrix - every seeded regression must be caught by its gap tests
+        run: npm run test:local:faults
+
+      - name: Fixture line/branch coverage (Node built-in V8 coverage)
+        run: npm run test:local:coverage
+
+      - name: Upload offline lane reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-lane-${{ matrix.os }}
+          path: |
+            artifacts/local-shop/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 14
+
+  external:
+    name: External practice-site suite (opt-in)
+    if: github.event_name == 'workflow_dispatch' && inputs.run_external_suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox
+      - run: npm run python:setup
+
+      - name: External suite with failure analysis (offline analyzer)
+        run: npm run test:analyze:ci
+
+      - name: Upload external suite reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: external-suite
+          path: |
+            playwright-report/
+            artifacts/
+            reports/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 14

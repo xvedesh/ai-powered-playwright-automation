@@ -30,8 +30,9 @@ def check_prerequisite(name: str) -> dict:
 
 def get_command_version(command: str, version_arg: str = "--version") -> dict:
     try:
+        # Resolve .cmd/.bat shims (npm, npx on Windows) to a full path before spawning.
         result = subprocess.run(
-            [command, version_arg],
+            [shutil.which(command) or command, version_arg],
             capture_output=True,
             text=True,
             timeout=15,
@@ -72,7 +73,10 @@ def detect_environment() -> dict:
             }
 
     recommended_setup = "ready" if all(checks[name]["installed"] for name in ["node", "npm", "npx"]) else "incomplete"
-    preferred_python = "python3" if checks["python3"]["installed"] else ("python" if checks["python"]["installed"] else None)
+    # A bare PATH hit is not enough: on Windows `python3` is often the Microsoft Store alias,
+    # which is on PATH but fails to run. Prefer an interpreter whose --version succeeded.
+    usable = [name for name in ("python3", "python") if checks[name]["installed"] and versions[name].get("success")]
+    preferred_python = usable[0] if usable else None
 
     return {
         "os": os_info,

@@ -1,0 +1,7 @@
+
+> ai-powered-playwright-automation@1.0.0 test:api
+> ./.venv/bin/python -m agents.failure_agent.run_with_analysis --mode local tests/api-tests
+
+'.' is not recognized as an internal or external command,
+operable program or batch file.
+test:api exit=1

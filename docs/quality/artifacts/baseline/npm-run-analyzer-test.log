@@ -1,0 +1,7 @@
+
+> ai-powered-playwright-automation@1.0.0 analyzer:test
+> ./.venv/bin/python -m agents.failure_agent.smoke_test
+
+'.' is not recognized as an internal or external command,
+operable program or batch file.
+analyzer:test exit=1

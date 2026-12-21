@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { BasePage } from '@pages/BasePage';
+import { readLineRows, type DisplayedLine } from '@pages/lineItems';
 
 export class CartPage extends BasePage {
   readonly cartRows: Locator;
@@ -60,6 +61,11 @@ export class CartPage extends BasePage {
     return (await this.totalPrices.allInnerTexts()).map((text) => text.trim());
   }
 
+  /** Cart rows as numbers: unit price, quantity and line total per product. */
+  async getLines(): Promise<DisplayedLine[]> {
+    return readLineRows(this.cartRows);
+  }
+
   async proceedToCheckout(): Promise<void> {
     await expect(this.cartRows.first(), 'The cart should contain at least one line item before checkout begins.').toBeVisible();
     await this.proceedToCheckoutButton.scrollIntoViewIfNeeded();
@@ -74,8 +80,12 @@ export class CartPage extends BasePage {
   async removeProductAt(index: number): Promise<void> {
     const initialRowCount = await this.cartRows.count();
     const targetRow = this.cartRows.nth(index);
+    // Pin the row by its id: a positional nth() locator re-resolves to the next row after
+    // removal and would stay visible, turning every removal into a 10 s wait.
+    const rowId = await targetRow.getAttribute('id');
+    const removedRow = rowId ? this.page.locator(`tr[id="${rowId}"]`) : targetRow;
     await this.xButtons.nth(index).click();
-    await expect(targetRow, 'The selected cart item row should disappear after removing the product from the cart.').toBeHidden({ timeout: 10000 }).catch(async () => {
+    await expect(removedRow, 'The selected cart item row should disappear after removing the product from the cart.').toBeHidden({ timeout: 10000 }).catch(async () => {
       await expect(this.cartRows, 'The number of items in the shopping cart should decrease after removing a product.').toHaveCount(Math.max(initialRowCount - 1, 0), { timeout: 10000 });
     });
   }

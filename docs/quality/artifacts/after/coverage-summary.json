@@ -1,0 +1,51 @@
+{
+  "tool": "Node v24.13.0 built-in V8 coverage (node --test --experimental-test-coverage)",
+  "command": "node scripts/coverage-local.mjs (runs playwright test -c playwright.local.config.ts with LOCAL_SHOP_COVERAGE=1)",
+  "scope": "fixtures/local-shop/*.mjs loaded by the coverage harness; excludes server.mjs (CLI entry) and static/shop.js (browser)",
+  "playwrightExitCode": 0,
+  "totals": {
+    "file": "all files",
+    "lines": 93.16,
+    "branches": 81.34,
+    "functions": 92.86,
+    "uncovered": ""
+  },
+  "lcovTotals": {
+    "linesFound": 833,
+    "linesHit": 776,
+    "branchesFound": 209,
+    "branchesHit": 170,
+    "functionsFound": 56,
+    "functionsHit": 52
+  },
+  "files": [
+    {
+      "file": "app.mjs",
+      "lines": 89.63,
+      "branches": 78.26,
+      "functions": 90,
+      "uncovered": "77-78 97-98 103 119-120 144-148 237-239 273-274 285-286 326-327 329-330 357-358 363-373 384-385 388 411-413 430-432"
+    },
+    {
+      "file": "catalog.mjs",
+      "lines": 100,
+      "branches": 100,
+      "functions": 100,
+      "uncovered": ""
+    },
+    {
+      "file": "pricing.mjs",
+      "lines": 97.1,
+      "branches": 81.82,
+      "functions": 87.5,
+      "uncovered": "23-24"
+    },
+    {
+      "file": "views.mjs",
+      "lines": 96.09,
+      "branches": 91.67,
+      "functions": 94.44,
+      "uncovered": "240-249"
+    }
+  ]
+}

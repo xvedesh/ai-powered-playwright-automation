@@ -1,0 +1,17 @@
+
+Running 11 tests using 4 workers
+
+  ok  2 [api] › tests\api-tests\products.spec.ts:3:5 › should get products list via API (774ms)
+  ok  1 [setup] › tests\setup\auth.setup.ts:8:6 › establish reusable storage state (4.5s)
+  ok  5 [chromium] › tests\ui-tests\catalog.spec.ts:5:7 › Automation Exercise catalog and product scenarios › Test Case 8: Verify All Products and product detail page (2.8s)
+  ok  4 [chromium] › tests\ui-tests\catalog.spec.ts:23:7 › Automation Exercise catalog and product scenarios › Test Case 9: Search Product (2.8s)
+  ok  6 [chromium] › tests\ui-tests\catalog.spec.ts:85:7 › Automation Exercise catalog and product scenarios › Test Case 18: View Category Products (3.3s)
+  ok  8 [chromium] › tests\ui-tests\homepage.spec.ts:3:5 › homepage should open successfully (1.2s)
+  ok  9 [chromium] › tests\ui-tests\navigation-contact.spec.ts:29:7 › Automation Exercise navigation and footer scenarios › Test Case 7: Verify Test Cases Page (2.0s)
+  ok  7 [chromium] › tests\ui-tests\catalog.spec.ts:106:7 › Automation Exercise catalog and product scenarios › Test Case 19: View & Cart Brand Products (2.6s)
+  ok 10 [chromium] › tests\ui-tests\navigation-contact.spec.ts:73:7 › Automation Exercise navigation and footer scenarios › Test Case 25: Verify Scroll Up using Arrow button and Scroll Down functionality (1.4s)
+  ok 11 [chromium] › tests\ui-tests\navigation-contact.spec.ts:88:7 › Automation Exercise navigation and footer scenarios › Test Case 26: Verify Scroll Up without Arrow button and Scroll Down functionality (1.1s)
+  ok  3 [integration-chromium] › tests\integration-tests\products-api-ui.spec.ts:4:5 › product from API should be visible in UI (8.6s)
+
+  11 passed (16.3s)
+  11 passed (from JSON stats: expected=11 unexpected=0 flaky=0 skipped=0); exit=0

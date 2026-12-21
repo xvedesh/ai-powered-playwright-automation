@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 import type { ProductReview } from '@models/ProductReview';
 import { BasePage } from '@pages/BasePage';
+import { parseRupees } from '@utils/money';
 
 export class ProductDetailPage extends BasePage {
   readonly reviewForm: Locator;
@@ -20,6 +21,9 @@ export class ProductDetailPage extends BasePage {
   readonly addReviewHere: Locator;
   readonly submitButton: Locator;
   readonly successMessage: Locator;
+  readonly addedToCartModal: Locator;
+  readonly continueShoppingButton: Locator;
+  readonly errorAlert: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -39,6 +43,9 @@ export class ProductDetailPage extends BasePage {
     this.addReviewHere = page.locator('#review');
     this.submitButton = page.locator('#button-review');
     this.successMessage = page.locator('.alert-success.alert span').filter({ hasText: 'Thank you for your review.' }).first();
+    this.addedToCartModal = page.locator('.modal-content');
+    this.continueShoppingButton = page.getByRole('button', { name: /continue shopping/i });
+    this.errorAlert = page.locator('.product-information').getByRole('alert');
   }
 
   async goto(productId = 1): Promise<void> {
@@ -67,6 +74,36 @@ export class ProductDetailPage extends BasePage {
 
   async viewCart(): Promise<void> {
     await this.viewCartButton.click();
+  }
+
+  async getName(): Promise<string> {
+    return (await this.productName.innerText()).trim();
+  }
+
+  async getPrice(): Promise<number> {
+    return parseRupees(await this.productPrice.innerText());
+  }
+
+  /** Text of the "Brand:" line without the label, e.g. "Aster". */
+  async getBrand(): Promise<string> {
+    const brandLine = this.page.locator('.product-information p').filter({ hasText: /brand:/i }).first();
+    return (await brandLine.innerText()).replace(/^\s*brand:\s*/i, '').trim();
+  }
+
+  /** Add the current quantity to the cart and wait for the confirmation modal. */
+  async addToCartAndConfirm(): Promise<void> {
+    await this.addToCart();
+    await expect(this.addedToCartModal, 'The add-to-cart confirmation should appear after a successful add.').toBeVisible();
+  }
+
+  async continueShopping(): Promise<void> {
+    await this.continueShoppingButton.click();
+    await expect(this.addedToCartModal, 'The confirmation modal should close after continuing shopping.').toBeHidden();
+  }
+
+  async expectAddToCartError(message: RegExp): Promise<void> {
+    await expect(this.errorAlert, 'An invalid add-to-cart request should show an inline error.').toHaveText(message);
+    await expect(this.addedToCartModal, 'No confirmation should appear when the add-to-cart request is rejected.').toBeHidden();
   }
 
   async submitReview(review: ProductReview): Promise<void> {

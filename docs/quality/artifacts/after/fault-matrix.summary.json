@@ -1,0 +1,227 @@
+{
+  "generatedAt": "2026-12-21T14:29:44.973Z",
+  "lane": "local, synthetic fixture (fixtures/local-shop), chromium + API, retries=0",
+  "control": {
+    "ok": true,
+    "total": 30,
+    "failed": 0,
+    "exitCode": 0,
+    "durationMs": 6981
+  },
+  "faults": [
+    {
+      "id": "quantity-ignored-in-checkout-total",
+      "gap": "G1 checkout total invariant (quantity x unit price)",
+      "description": "Checkout summary, checkout page and order total add each line once at unit price, ignoring quantity. Cart line totals stay correct.",
+      "detected": true,
+      "exitCode": 1,
+      "total": 30,
+      "failedCount": 4,
+      "failedTests": [
+        {
+          "title": "Local shop cart and checkout API > checkout summary total equals sum of unit price x quantity",
+          "class": "assertion-value-mismatch",
+          "location": "tests/local-shop/api/cart-checkout-api.spec.ts:131",
+          "expectedVsReceived": "Expected: 3550 | Received: 1900"
+        },
+        {
+          "title": "Local shop cart and checkout API > placing an order freezes the checkout total and empties the cart",
+          "class": "assertion-value-mismatch",
+          "location": "tests/local-shop/api/cart-checkout-api.spec.ts:152",
+          "expectedVsReceived": "Expected: 4400 | Received: 1600"
+        },
+        {
+          "title": "Local shop cart and checkout UI > checkout page total amount equals sum of cart line totals",
+          "class": "assertion-value-mismatch",
+          "location": "tests/local-shop/ui/cart-checkout-ui.spec.ts:54",
+          "expectedVsReceived": "Expected: 2800 | Received: 1150"
+        },
+        {
+          "title": "Local shop cart and checkout UI > placing an order shows a confirmation with the checkout total",
+          "class": "assertion-value-mismatch",
+          "location": "tests/local-shop/ui/cart-checkout-ui.spec.ts:89",
+          "expectedVsReceived": "Expected: 5150 | Received: 2950"
+        }
+      ],
+      "expectedDetectors": [
+        "checkout summary total equals sum of unit price x quantity",
+        "checkout page total amount equals sum of cart line totals"
+      ],
+      "missingDetectors": [],
+      "exampleAssertion": {
+        "test": "Local shop cart and checkout API > checkout summary total equals sum of unit price x quantity",
+        "location": "tests/local-shop/api/cart-checkout-api.spec.ts:131",
+        "firstLine": "Error: Checkout total must equal the sum of unit price x quantity over all lines.",
+        "expectedVsReceived": "Expected: 3550 | Received: 1900"
+      },
+      "globalErrors": [],
+      "durationMs": 7040
+    },
+    {
+      "id": "catalog-price-drift-ui",
+      "gap": "G2 API-to-UI catalog parity",
+      "description": "The products page renders one product (id 3) with a price 100 higher than the productsList API returns.",
+      "detected": true,
+      "exitCode": 1,
+      "total": 30,
+      "failedCount": 1,
+      "failedTests": [
+        {
+          "title": "Local shop API-to-UI consistency > every API product is listed in the UI catalog with the same price",
+          "class": "assertion-value-mismatch",
+          "location": "tests/local-shop/integration/catalog-api-ui.spec.ts:17",
+          "expectedVsReceived": "-     \"price\": 1200, / +     \"price\": 1300,"
+        }
+      ],
+      "expectedDetectors": [
+        "every API product is listed in the UI catalog with the same price"
+      ],
+      "missingDetectors": [],
+      "exampleAssertion": {
+        "test": "Local shop API-to-UI consistency > every API product is listed in the UI catalog with the same price",
+        "location": "tests/local-shop/integration/catalog-api-ui.spec.ts:17",
+        "firstLine": "Error: The UI catalog should list exactly the API products with identical names and prices.",
+        "expectedVsReceived": "-     \"price\": 1200, / +     \"price\": 1300,"
+      },
+      "globalErrors": [],
+      "durationMs": 6698
+    },
+    {
+      "id": "search-ignores-term",
+      "gap": "G3 search correctness",
+      "description": "Search (API and UI) ignores the search term and returns the whole catalog.",
+      "detected": true,
+      "exitCode": 1,
+      "total": 30,
+      "failedCount": 2,
+      "failedTests": [
+        {
+          "title": "Local shop catalog API contract > searchProduct returns only products matching the term",
+          "class": "assertion-value-mismatch",
+          "location": "tests/local-shop/api/catalog-contract.spec.ts:52",
+          "expectedVsReceived": "+   \"Linen Shirt\", / +   \"Summer Dress\", / +   \"Denim Jeans\", / +   \"Cotton Tshirt\", / +   \"Rain Jacket\","
+        },
+        {
+          "title": "Local shop API-to-UI consistency > UI search shows exactly the API search results",
+          "class": "assertion-value-mismatch",
+          "location": "tests/local-shop/integration/catalog-api-ui.spec.ts:27",
+          "expectedVsReceived": "Expected: true | Received: false"
+        }
+      ],
+      "expectedDetectors": [
+        "searchProduct returns only products matching the term",
+        "UI search shows exactly the API search results"
+      ],
+      "missingDetectors": [],
+      "exampleAssertion": {
+        "test": "Local shop catalog API contract > searchProduct returns only products matching the term",
+        "location": "tests/local-shop/api/catalog-contract.spec.ts:52",
+        "firstLine": "Error: Every result for \"top\" should match it by name, category or usertype.",
+        "expectedVsReceived": "+   \"Linen Shirt\", / +   \"Summer Dress\", / +   \"Denim Jeans\", / +   \"Cotton Tshirt\", / +   \"Rain Jacket\","
+      },
+      "globalErrors": [],
+      "durationMs": 8306
+    },
+    {
+      "id": "method-not-allowed-accepted",
+      "gap": "G4 API error contract",
+      "description": "POST /api/productsList is answered like GET (responseCode 200 with products) instead of 405.",
+      "detected": true,
+      "exitCode": 1,
+      "total": 30,
+      "failedCount": 1,
+      "failedTests": [
+        {
+          "title": "Local shop catalog API contract > POST to productsList is rejected with responseCode 405",
+          "class": "assertion-value-mismatch",
+          "location": "tests/local-shop/api/catalog-contract.spec.ts:24",
+          "expectedVsReceived": "Expected: 405 | Received: 200"
+        }
+      ],
+      "expectedDetectors": [
+        "POST to productsList is rejected with responseCode 405"
+      ],
+      "missingDetectors": [],
+      "exampleAssertion": {
+        "test": "Local shop catalog API contract > POST to productsList is rejected with responseCode 405",
+        "location": "tests/local-shop/api/catalog-contract.spec.ts:24",
+        "firstLine": "Error: POST is not a supported method for productsList.",
+        "expectedVsReceived": "Expected: 405 | Received: 200"
+      },
+      "globalErrors": [],
+      "durationMs": 6778
+    },
+    {
+      "id": "cart-quantity-validation-missing",
+      "gap": "G5 quantity boundary validation",
+      "description": "Cart API accepts quantity 0 and quantities above 99.",
+      "detected": true,
+      "exitCode": 1,
+      "total": 30,
+      "failedCount": 2,
+      "failedTests": [
+        {
+          "title": "Local shop cart and checkout API > rejects out-of-range or non-integer quantities",
+          "class": "assertion-value-mismatch",
+          "location": "tests/local-shop/api/cart-checkout-api.spec.ts:46",
+          "expectedVsReceived": "Expected: 400 | Received: 201"
+        },
+        {
+          "title": "Local shop cart and checkout UI > invalid quantity is rejected in the UI and the cart stays empty",
+          "class": "assertion-locator-missing",
+          "location": "src/pages/ProductDetailPage.ts:105",
+          "expectedVsReceived": "Expected: /quantity must be an integer between 1 and 99/ | Received: (none)"
+        }
+      ],
+      "expectedDetectors": [
+        "rejects out-of-range or non-integer quantities"
+      ],
+      "missingDetectors": [],
+      "exampleAssertion": {
+        "test": "Local shop cart and checkout API > rejects out-of-range or non-integer quantities",
+        "location": "tests/local-shop/api/cart-checkout-api.spec.ts:46",
+        "firstLine": "Error: quantity 0 must be rejected with HTTP 400.",
+        "expectedVsReceived": "Expected: 400 | Received: 201"
+      },
+      "globalErrors": [],
+      "durationMs": 10929
+    },
+    {
+      "id": "remove-from-cart-noop",
+      "gap": "G6 remove from cart",
+      "description": "DELETE /api/cart/items/:id answers 200 but leaves the line in the cart.",
+      "detected": true,
+      "exitCode": 1,
+      "total": 30,
+      "failedCount": 2,
+      "failedTests": [
+        {
+          "title": "Local shop cart and checkout API > removing a line deletes it and reprices the cart",
+          "class": "assertion-value-mismatch",
+          "location": "tests/local-shop/api/cart-checkout-api.spec.ts:94",
+          "expectedVsReceived": "+   1,"
+        },
+        {
+          "title": "Local shop cart and checkout UI > removing a product in the UI updates the cart",
+          "class": "assertion-value-mismatch",
+          "location": "src/pages/CartPage.ts:89",
+          "expectedVsReceived": "Expected: 1 | Received: 2"
+        }
+      ],
+      "expectedDetectors": [
+        "removing a line deletes it and reprices the cart",
+        "removing a product in the UI updates the cart"
+      ],
+      "missingDetectors": [],
+      "exampleAssertion": {
+        "test": "Local shop cart and checkout API > removing a line deletes it and reprices the cart",
+        "location": "tests/local-shop/api/cart-checkout-api.spec.ts:94",
+        "firstLine": "Error: Only the remaining product should be left.",
+        "expectedVsReceived": "+   1,"
+      },
+      "globalErrors": [],
+      "durationMs": 26081
+    }
+  ],
+  "verdict": "PASS: control green and every seeded fault detected by its gap tests"
+}

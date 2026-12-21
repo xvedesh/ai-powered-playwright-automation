@@ -1,0 +1,12 @@
+[... trimmed to last 12 lines ...]
+[local-shop] coverage summary written to artifacts\local-shop\coverage\summary.txt
+
+  30 passed (5.6s)
+
+[coverage] fixture coverage under the local suite:
+  app.mjs                                      lines  89.63%  branches  78.26%  funcs     90%
+  catalog.mjs                                  lines    100%  branches    100%  funcs    100%
+  pricing.mjs                                  lines   97.1%  branches  81.82%  funcs   87.5%
+  views.mjs                                    lines  96.09%  branches  91.67%  funcs  94.44%
+  all files                                    lines  93.16%  branches  81.34%  funcs  92.86%
+coverage exit=0

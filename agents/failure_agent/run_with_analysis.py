@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -75,6 +76,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     """Execute Playwright and trigger analysis only on failure."""
 
     load_dotenv_if_present(Path(".env"))
+    # Echoing that output to a non-UTF-8 console/pipe must not crash the wrapper either.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     args = build_parser().parse_args(argv)
     args.log_file.parent.mkdir(parents=True, exist_ok=True)
     args.output_md.parent.mkdir(parents=True, exist_ok=True)
@@ -94,7 +99,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     if openai_enabled:
         print(f"[{_utc_now()}] OpenAI enhancement is enabled. Connectivity checks will run only after failures are detected.")
 
-    command = ["npx", "playwright", "test", *args.playwright_args]
+    # On Windows `npx` is a .cmd shim that CreateProcess cannot find by bare name, so
+    # resolve the full path first (falls back to the bare name on POSIX if not on PATH).
+    command = [shutil.which("npx") or "npx", "playwright", "test", *args.playwright_args]
     print(f"[{_utc_now()}] Running: {' '.join(command)}")
     _write_status(
         args.status_file,
@@ -108,11 +115,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     output_md_mtime_before = _artifact_mtime(args.output_md)
     output_json_mtime_before = _artifact_mtime(args.output_json)
 
+    # Playwright writes UTF-8 (e.g. "›" separators, dotenv glyphs). Decode it as UTF-8
+    # explicitly: the Windows default (cp1252) raises UnicodeDecodeError on bytes such as 0x81.
     process = subprocess.Popen(
         command,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         bufsize=1,
     )
 

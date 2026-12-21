@@ -1,0 +1,6 @@
+
+> ai-powered-playwright-automation@1.0.0 python:setup
+> python3 -m venv .venv && ./.venv/bin/python -m pip install --upgrade pip && ./.venv/bin/python -m pip install -r requirements.txt
+
+Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Apps > Advanced app settings > App execution aliases.
+python:setup exit=49

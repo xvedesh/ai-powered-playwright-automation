@@ -9,9 +9,9 @@ CI_ANALYZE_COMMAND = "npm run test:analyze:ci"
 UI_COMMAND = "npm run test:ui"
 API_COMMAND = "npm run test:api"
 INTEGRATION_COMMAND = "npm run test:integration"
-HEADED_COMMAND = "npm run test:headed -- tests/ui-tests/google.spec.ts"
-RAW_HEADED_COMMAND = "npx playwright test tests/ui-tests/google.spec.ts --headed"
-DEBUG_COMMAND = "npx playwright test tests/ui-tests/google.spec.ts --debug"
+HEADED_COMMAND = "npm run test:headed -- tests/ui-tests/homepage.spec.ts"
+RAW_HEADED_COMMAND = "npx playwright test tests/ui-tests/homepage.spec.ts --headed"
+DEBUG_COMMAND = "npx playwright test tests/ui-tests/homepage.spec.ts --debug"
 REPORT_COMMAND = "npm run report"
 FAILURE_REPORTS = """reports/fail-analysis.status.json
 reports/fail-analysis.md

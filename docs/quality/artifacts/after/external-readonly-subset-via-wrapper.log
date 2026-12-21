@@ -1,0 +1,20 @@
+[2026-12-21T14:27:44+00:00] Running: C:\Program Files\nodejs\npx.CMD playwright test --project=setup --project=api --project=integration-chromium --project=chromium --grep homepage should open|Test Case (7|8|9|18|19|25|26):|products list via API|product from API|establish reusable
+
+Running 11 tests using 4 workers
+
+  ok  2 [api] › tests\api-tests\products.spec.ts:3:5 › should get products list via API (813ms)
+  ok  1 [setup] › tests\setup\auth.setup.ts:8:6 › establish reusable storage state (1.0s)
+  ok  4 [chromium] › tests\ui-tests\catalog.spec.ts:23:7 › Automation Exercise catalog and product scenarios › Test Case 9: Search Product (2.2s)
+  ok  5 [chromium] › tests\ui-tests\catalog.spec.ts:5:7 › Automation Exercise catalog and product scenarios › Test Case 8: Verify All Products and product detail page (2.3s)
+  ok  6 [chromium] › tests\ui-tests\catalog.spec.ts:85:7 › Automation Exercise catalog and product scenarios › Test Case 18: View Category Products (2.4s)
+  ok  3 [integration-chromium] › tests\integration-tests\products-api-ui.spec.ts:4:5 › product from API should be visible in UI (3.2s)
+  ok  8 [chromium] › tests\ui-tests\homepage.spec.ts:3:5 › homepage should open successfully (1.2s)
+  ok  9 [chromium] › tests\ui-tests\navigation-contact.spec.ts:29:7 › Automation Exercise navigation and footer scenarios › Test Case 7: Verify Test Cases Page (1.8s)
+  ok  7 [chromium] › tests\ui-tests\catalog.spec.ts:106:7 › Automation Exercise catalog and product scenarios › Test Case 19: View & Cart Brand Products (2.3s)
+  ok 10 [chromium] › tests\ui-tests\navigation-contact.spec.ts:88:7 › Automation Exercise navigation and footer scenarios › Test Case 26: Verify Scroll Up without Arrow button and Scroll Down functionality (1.4s)
+  ok 11 [chromium] › tests\ui-tests\navigation-contact.spec.ts:73:7 › Automation Exercise navigation and footer scenarios › Test Case 25: Verify Scroll Up using Arrow button and Scroll Down functionality (1.2s)
+
+  11 passed (11.0s)
+[2026-12-21T14:28:01+00:00] Playwright finished with exit code 0
+No failed tests to analyze
+wrapper external-readonly exit=0
