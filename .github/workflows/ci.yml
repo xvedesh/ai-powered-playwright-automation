@@ -87,6 +87,10 @@ jobs:
         run: npm run verify:unit
 
       - name: AI test verifier - checked-in candidates must get their expected verdicts
+        # The windows-latest image sets PGPASSWORD for its bundled PostgreSQL. The verifier refuses to
+        # run while a secret-looking variable is set, so this step blanks it (empty values are ignored).
+        env:
+          PGPASSWORD: ''
         run: npm run verify:ai-tests
 
       - name: Live test-generation lane - dry run only (no key, no model call)
