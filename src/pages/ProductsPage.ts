@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { BasePage } from '@pages/BasePage';
+import { parseRupees } from '@utils/money';
 
 export class ProductsPage extends BasePage {
   readonly productsSection: Locator;
@@ -80,6 +81,27 @@ export class ProductsPage extends BasePage {
 
   async expectSearchedProductsVisible(): Promise<void> {
     await expect(this.searchedProductsHeading, 'The searched products heading should appear after the user submits a product search.').toBeVisible();
+  }
+
+  /** Product cards currently listed, read as id / name / numeric price. */
+  async getListedProducts(): Promise<Array<{ id: number; name: string; price: number }>> {
+    const listed: Array<{ id: number; name: string; price: number }> = [];
+    for (const card of await this.productCards.all()) {
+      const info = card.locator('.productinfo').first();
+      listed.push({
+        id: Number(await info.locator('a.add-to-cart').first().getAttribute('data-product-id')),
+        name: (await info.locator('p').first().innerText()).trim(),
+        price: parseRupees(await info.locator('h2').first().innerText())
+      });
+    }
+    return listed;
+  }
+
+  /** Add one listed product (by id) and wait until the confirmation modal confirms it. */
+  async addProductToCartById(productId: number): Promise<void> {
+    const card = this.productCards.filter({ has: this.page.locator(`a.add-to-cart[data-product-id="${productId}"]`) }).first();
+    await this.addCardToCart(card);
+    await expect(this.cartModal, `The confirmation modal should appear after adding product ${productId}.`).toBeVisible();
   }
 
   async getSearchResultNames(): Promise<string[]> {

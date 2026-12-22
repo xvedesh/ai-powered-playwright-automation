@@ -1,0 +1,114 @@
+{
+  "lane": "local, live third-party site (automationexercise.com), read-only subset, chromium + api, via npm wrapper (run_with_analysis) on Windows",
+  "command": "node scripts/python.mjs --offline -m agents.failure_agent.run_with_analysis --mode local -- --project=setup --project=api --project=integration-chromium --project=chromium --grep \"<read-only subset>\"",
+  "stats": {
+    "startTime": "2026-12-21T14:27:49.894Z",
+    "duration": 10995.349000000002,
+    "expected": 11,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": 0,
+  "tests": [
+    {
+      "project": "setup",
+      "file": "setup/auth.setup.ts",
+      "title": "establish reusable storage state",
+      "status": "expected",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "project": "api",
+      "file": "api-tests/products.spec.ts",
+      "title": "should get products list via API",
+      "status": "expected",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "project": "integration-chromium",
+      "file": "integration-tests/products-api-ui.spec.ts",
+      "title": "product from API should be visible in UI",
+      "status": "expected",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "project": "chromium",
+      "file": "ui-tests/catalog.spec.ts",
+      "title": "Automation Exercise catalog and product scenarios > Test Case 8: Verify All Products and product detail page",
+      "status": "expected",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "project": "chromium",
+      "file": "ui-tests/catalog.spec.ts",
+      "title": "Automation Exercise catalog and product scenarios > Test Case 9: Search Product",
+      "status": "expected",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "project": "chromium",
+      "file": "ui-tests/catalog.spec.ts",
+      "title": "Automation Exercise catalog and product scenarios > Test Case 18: View Category Products",
+      "status": "expected",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "project": "chromium",
+      "file": "ui-tests/catalog.spec.ts",
+      "title": "Automation Exercise catalog and product scenarios > Test Case 19: View & Cart Brand Products",
+      "status": "expected",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "project": "chromium",
+      "file": "ui-tests/homepage.spec.ts",
+      "title": "homepage should open successfully",
+      "status": "expected",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "project": "chromium",
+      "file": "ui-tests/navigation-contact.spec.ts",
+      "title": "Automation Exercise navigation and footer scenarios > Test Case 7: Verify Test Cases Page",
+      "status": "expected",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "project": "chromium",
+      "file": "ui-tests/navigation-contact.spec.ts",
+      "title": "Automation Exercise navigation and footer scenarios > Test Case 25: Verify Scroll Up using Arrow button and Scroll Down functionality",
+      "status": "expected",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "project": "chromium",
+      "file": "ui-tests/navigation-contact.spec.ts",
+      "title": "Automation Exercise navigation and footer scenarios > Test Case 26: Verify Scroll Up without Arrow button and Scroll Down functionality",
+      "status": "expected",
+      "results": [
+        "passed"
+      ]
+    }
+  ]
+}

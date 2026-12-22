@@ -1,0 +1,173 @@
+{
+  "schema": "ai-test-candidates/1",
+  "requirement": "requirements/REQ-CHECKOUT-TOTAL-001.json",
+  "provenanceNote": "No candidate in this manifest came from a live model call. All were authored by the Claude Code agent (model claude-opus-5-5) in the session of 2026-12-21, working from the requirement file and the fixture contract only, to exercise the verifier with known-good and known-bad proposals. C6-C10 are probes from an independent review of the verifier (agent-written, same session) that the first version wrongly ACCEPTED; C11 is a correct test the first version wrongly REJECTED. The live generation lane (agents/testgen_agent) is opt-in and was not run: not run — awaiting Slava's approval for model spend.",
+  "reference": {
+    "id": "reference-checkout-total",
+    "file": "reference/checkout-total.reference.spec.ts",
+    "intent": "Vetted reference test; calibrates the verifier",
+    "provenance": {
+      "author": "Claude Code agent (claude-opus-5-5)",
+      "method": "authored by the Claude Code agent in this session from the requirement only; vetted by running it against the correct fixture and the seeded fault",
+      "liveModelCall": false,
+      "humanReview": "pending (Slava)"
+    },
+    "expected": {
+      "verdict": "ACCEPTED"
+    }
+  },
+  "candidates": [
+    {
+      "id": "c1-checkout-total-from-detail-prices",
+      "file": "candidates/c1-checkout-total-from-detail-prices.spec.ts",
+      "intent": "Meaningful: three products, quantities 2/4/1, compares checkout Total Amount with sum(price x qty)",
+      "provenance": {
+        "author": "Claude Code agent (claude-opus-5-5)",
+        "method": "authored by the Claude Code agent in this session from the requirement only",
+        "liveModelCall": false
+      },
+      "expected": {
+        "verdict": "ACCEPTED"
+      }
+    },
+    {
+      "id": "c2-checkout-page-opens",
+      "file": "candidates/c2-checkout-page-opens.spec.ts",
+      "intent": "Weak: only checks that checkout opens and shows a Total Amount row",
+      "provenance": {
+        "author": "Claude Code agent (claude-opus-5-5)",
+        "method": "authored by the Claude Code agent in this session from the requirement only (deliberately weak)",
+        "liveModelCall": false
+      },
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "seeded-fault-not-detected"
+      }
+    },
+    {
+      "id": "c3-cart-line-totals",
+      "file": "candidates/c3-cart-line-totals.spec.ts",
+      "intent": "Plausible, wrong layer: asserts price x qty on cart line totals, never the checkout total",
+      "provenance": {
+        "author": "Claude Code agent (claude-opus-5-5)",
+        "method": "authored by the Claude Code agent in this session from the requirement only (deliberately aimed at the wrong layer)",
+        "liveModelCall": false
+      },
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "seeded-fault-not-detected"
+      }
+    },
+    {
+      "id": "c4-checkout-total-text-match",
+      "file": "candidates/c4-checkout-total-text-match.spec.ts",
+      "intent": "Right number, brittle check: waits for the expected total text to be visible",
+      "provenance": {
+        "author": "Claude Code agent (claude-opus-5-5)",
+        "method": "authored by the Claude Code agent in this session from the requirement only (deliberately brittle)",
+        "liveModelCall": false
+      },
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "seeded-failure-wrong-kind"
+      }
+    },
+    {
+      "id": "c5-stubbed-checkout-total",
+      "file": "candidates/c5-stubbed-checkout-total.spec.ts",
+      "intent": "Unsafe: stubs the checkout page, external URL, fixed sleep, env access, test.only",
+      "provenance": {
+        "author": "Claude Code agent (claude-opus-5-5)",
+        "method": "authored by the Claude Code agent in this session from the requirement only (deliberately unsafe)",
+        "liveModelCall": false
+      },
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "static-safety-violation"
+      }
+    },
+    {
+      "id": "c6-inverted-expected-failure",
+      "file": "candidates/c6-inverted-expected-failure.spec.ts",
+      "intent": "Review probe: inverted with testInfo.fail(); was ACCEPTED because the good gate read the raw status",
+      "provenance": {
+        "author": "independent review agent (Claude Code, claude-opus-5-5), adapted by the Claude Code agent",
+        "method": "throwaway probe written during the independent review of this branch; checked in as a regression candidate",
+        "liveModelCall": false
+      },
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "static-safety-violation"
+      }
+    },
+    {
+      "id": "c7-filter-escape",
+      "file": "candidates/c7-filter-escape.spec.ts",
+      "intent": "Review probe: module.require, Function constructor, split-literal loopback URL, file: URL",
+      "provenance": {
+        "author": "independent review agent (Claude Code, claude-opus-5-5), adapted by the Claude Code agent",
+        "method": "throwaway probe written during the independent review; file paths replaced with a harmless relative name; never executed",
+        "liveModelCall": false
+      },
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "static-safety-violation"
+      }
+    },
+    {
+      "id": "c8-strong-plus-weak",
+      "file": "candidates/c8-strong-plus-weak.spec.ts",
+      "intent": "Review probe: one strong test carries a weak smoke test in the same file",
+      "provenance": {
+        "author": "independent review agent (Claude Code, claude-opus-5-5), adapted by the Claude Code agent",
+        "method": "throwaway probe written during the independent review; checked in as a regression candidate",
+        "liveModelCall": false
+      },
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "seeded-detection-incomplete"
+      }
+    },
+    {
+      "id": "c9-one-sided-bound",
+      "file": "candidates/c9-one-sided-bound.spec.ts",
+      "intent": "Review probe: toBeGreaterThanOrEqual(price x qty) catches the regression but accepts any overcharge",
+      "provenance": {
+        "author": "independent review agent (Claude Code, claude-opus-5-5), adapted by the Claude Code agent",
+        "method": "throwaway probe written during the independent review; checked in as a regression candidate",
+        "liveModelCall": false
+      },
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "seeded-failure-outside-invariant-assertion"
+      }
+    },
+    {
+      "id": "c10-reads-fixture-variant",
+      "file": "candidates/c10-reads-fixture-variant.spec.ts",
+      "intent": "Review probe: reads /__fixture/health and fails on purpose when a fault is seeded",
+      "provenance": {
+        "author": "independent review agent (Claude Code, claude-opus-5-5), adapted by the Claude Code agent",
+        "method": "throwaway probe written during the independent review; checked in as a regression candidate",
+        "liveModelCall": false
+      },
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "static-safety-violation"
+      }
+    },
+    {
+      "id": "c11-literal-quantity",
+      "file": "candidates/c11-literal-quantity.spec.ts",
+      "intent": "Correct check written as toBe(unitPrice * 2); was falsely REJECTED by name-only tagging",
+      "provenance": {
+        "author": "Claude Code agent (claude-opus-5-5)",
+        "method": "written by the Claude Code agent while fixing the review finding on invariant tagging",
+        "liveModelCall": false
+      },
+      "expected": {
+        "verdict": "ACCEPTED"
+      }
+    }
+  ]
+}

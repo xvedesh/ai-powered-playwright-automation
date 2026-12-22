@@ -1,0 +1,23 @@
+
+> ai-powered-playwright-automation@1.0.0 python:setup
+> node scripts/python.mjs --setup
+
+[python] creating .venv with: py -3
+Requirement already satisfied: pip in .\.venv\Lib\site-packages (26.3.1)
+Requirement already satisfied: openai>=1.0.0 in .\.venv\Lib\site-packages (from -r requirements.txt (line 1)) (3.74.1)
+Requirement already satisfied: python-dotenv>=1.0.0 in .\.venv\Lib\site-packages (from -r requirements.txt (line 2)) (1.2.4)
+Requirement already satisfied: anyio<5,>=4.10.0 in .\.venv\Lib\site-packages (from openai>=1.0.0->-r requirements.txt (line 1)) (4.16.0)
+Requirement already satisfied: httpx2<3,>=2.12.0 in .\.venv\Lib\site-packages (from openai>=1.0.0->-r requirements.txt (line 1)) (2.18.1)
+Requirement already satisfied: jiter<1,>=0.16.0 in .\.venv\Lib\site-packages (from openai>=1.0.0->-r requirements.txt (line 1)) (0.21.0)
+Requirement already satisfied: pydantic!=2.0.*,!=2.1.*,!=2.2.*,!=2.3.*,<3,>=1.10.13 in .\.venv\Lib\site-packages (from openai>=1.0.0->-r requirements.txt (line 1)) (2.14.4)
+Requirement already satisfied: sniffio in .\.venv\Lib\site-packages (from openai>=1.0.0->-r requirements.txt (line 1)) (1.3.1)
+Requirement already satisfied: typing-extensions<5,>=4.14 in .\.venv\Lib\site-packages (from openai>=1.0.0->-r requirements.txt (line 1)) (4.16.0)
+Requirement already satisfied: idna>=2.8 in .\.venv\Lib\site-packages (from anyio<5,>=4.10.0->openai>=1.0.0->-r requirements.txt (line 1)) (3.22)
+Requirement already satisfied: httpcore2==2.18.1 in .\.venv\Lib\site-packages (from httpx2<3,>=2.12.0->openai>=1.0.0->-r requirements.txt (line 1)) (2.18.1)
+Requirement already satisfied: truststore>=0.10 in .\.venv\Lib\site-packages (from httpx2<3,>=2.12.0->openai>=1.0.0->-r requirements.txt (line 1)) (0.10.5)
+Requirement already satisfied: h11>=0.16 in .\.venv\Lib\site-packages (from httpcore2==2.18.1->httpx2<3,>=2.12.0->openai>=1.0.0->-r requirements.txt (line 1)) (0.16.0)
+Requirement already satisfied: annotated-types>=0.6.0 in .\.venv\Lib\site-packages (from pydantic!=2.0.*,!=2.1.*,!=2.2.*,!=2.3.*,<3,>=1.10.13->openai>=1.0.0->-r requirements.txt (line 1)) (0.8.0)
+Requirement already satisfied: pydantic-core==2.50.5 in .\.venv\Lib\site-packages (from pydantic!=2.0.*,!=2.1.*,!=2.2.*,!=2.3.*,<3,>=1.10.13->openai>=1.0.0->-r requirements.txt (line 1)) (2.50.5)
+Requirement already satisfied: typing-inspection>=0.4.4 in .\.venv\Lib\site-packages (from pydantic!=2.0.*,!=2.1.*,!=2.2.*,!=2.3.*,<3,>=1.10.13->openai>=1.0.0->-r requirements.txt (line 1)) (0.4.5)
+[python] ready: .venv\Scripts\python.exe
+python:setup exit=0

@@ -1,0 +1,8 @@
+
+> ai-powered-playwright-automation@1.0.0 analyzer:test
+> node scripts/python.mjs -m agents.failure_agent.smoke_test
+
+Failure analysis report written to <home>\AppData\Local\Temp\tmpyz8uvsv_\fail-analysis.md
+Machine-readable report written to <home>\AppData\Local\Temp\tmpyz8uvsv_\fail-analysis.json
+Failure analyzer smoke test passed
+analyzer:test exit=0

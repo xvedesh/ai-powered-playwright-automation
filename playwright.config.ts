@@ -64,19 +64,23 @@ export default defineConfig({
         ...devices['Desktop Firefox'],
         storageState: authStatePath
       }
-    }
-    // {
-    //   name: 'webkit',
-    //   testMatch: /ui-tests\/.*\.spec\.ts/,
-    //   dependencies: ['setup'],
-    //   use: {
-    //     ...devices['Desktop Safari'],
-    //     storageState: authStatePath
-    //   }
-    // }
-    // WebKit is intentionally disabled on this macOS 12 machine because
-    // Playwright's bundled WebKit support requires a newer macOS runtime here.
-    // On a supported machine, uncomment this project and run:
-    // npx playwright install webkit
+    },
+    // WebKit is opt-in: it stays out of the default run because Playwright's bundled
+    // WebKit needs a newer macOS than the original development machine (macOS 12).
+    // `npm run test:webkit` sets PW_ENABLE_WEBKIT=1; install the browser first with
+    // `npx playwright install webkit`.
+    ...(process.env.PW_ENABLE_WEBKIT === '1'
+      ? [
+          {
+            name: 'webkit',
+            testMatch: /ui-tests\/.*\.spec\.ts/,
+            dependencies: ['setup'],
+            use: {
+              ...devices['Desktop Safari'],
+              storageState: authStatePath
+            }
+          }
+        ]
+      : [])
   ]
 });

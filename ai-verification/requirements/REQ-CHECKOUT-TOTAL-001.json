@@ -1,0 +1,27 @@
+{
+  "id": "REQ-CHECKOUT-TOTAL-001",
+  "title": "Checkout total reflects cart quantities",
+  "description": "requirements/REQ-CHECKOUT-TOTAL-001.md",
+  "systemUnderTest": {
+    "fixture": "fixtures/local-shop",
+    "contract": "fixtures/local-shop/CONTRACT.md",
+    "baseURL": "http://127.0.0.1:4300"
+  },
+  "invariant": {
+    "id": "INV-CHECKOUT-TOTAL",
+    "expression": "checkoutTotal == sum(line.unitPrice * line.quantity)",
+    "staticSignals": {
+      "total": "total",
+      "quantity": "quantit|qty",
+      "price": "price"
+    }
+  },
+  "seededFault": "quantity-ignored-in-checkout-total",
+  "acceptance": {
+    "goodRuns": 3,
+    "seededRuns": 2,
+    "requiredSeededFailureClass": "assertion-value-mismatch",
+    "failingAssertionMustBeInCandidate": true,
+    "failingAssertionMustBeInvariantAssertion": true
+  }
+}

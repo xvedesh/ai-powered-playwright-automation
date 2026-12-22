@@ -1,0 +1,10 @@
+
+> ai-powered-playwright-automation@1.0.0 analyzer:unit
+> node scripts/python.mjs -m unittest discover -s agents/failure_agent/tests -t .
+
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+analyzer:unit exit=0

@@ -1,0 +1,60 @@
+[... trimmed to last 60 lines ...]
+  [setup] › setup\auth.setup.ts:8:6 › establish reusable storage state
+  [api] › api-tests\products.spec.ts:3:5 › should get products list via API
+  [integration-chromium] › integration-tests\products-api-ui.spec.ts:4:5 › product from API should be visible in UI
+  [chromium] › ui-tests\auth-account.spec.ts:7:7 › Automation Exercise account and auth scenarios › Test Case 1: Register User
+  [chromium] › ui-tests\auth-account.spec.ts:21:7 › Automation Exercise account and auth scenarios › Test Case 2: Login User with correct email and password
+  [chromium] › ui-tests\auth-account.spec.ts:43:7 › Automation Exercise account and auth scenarios › Test Case 3: Login User with incorrect email and password
+  [chromium] › ui-tests\auth-account.spec.ts:63:7 › Automation Exercise account and auth scenarios › Test Case 4: Logout User
+  [chromium] › ui-tests\auth-account.spec.ts:87:7 › Automation Exercise account and auth scenarios › Test Case 5: Register User with existing email
+  [chromium] › ui-tests\catalog.spec.ts:5:7 › Automation Exercise catalog and product scenarios › Test Case 8: Verify All Products and product detail page
+  [chromium] › ui-tests\catalog.spec.ts:23:7 › Automation Exercise catalog and product scenarios › Test Case 9: Search Product
+  [chromium] › ui-tests\catalog.spec.ts:40:7 › Automation Exercise catalog and product scenarios › Test Case 12: Add Products in Cart
+  [chromium] › ui-tests\catalog.spec.ts:65:7 › Automation Exercise catalog and product scenarios › Test Case 13: Verify Product quantity in Cart
+  [chromium] › ui-tests\catalog.spec.ts:85:7 › Automation Exercise catalog and product scenarios › Test Case 18: View Category Products
+  [chromium] › ui-tests\catalog.spec.ts:106:7 › Automation Exercise catalog and product scenarios › Test Case 19: View & Cart Brand Products
+  [chromium] › ui-tests\catalog.spec.ts:129:7 › Automation Exercise catalog and product scenarios › Test Case 21: Add review on product
+  [chromium] › ui-tests\catalog.spec.ts:147:7 › Automation Exercise catalog and product scenarios › Test Case 22: Add to cart from Recommended items
+  [chromium] › ui-tests\checkout.spec.ts:10:7 › Automation Exercise cart and checkout scenarios › Test Case 14: Place Order: Register while Checkout
+  [chromium] › ui-tests\checkout.spec.ts:65:7 › Automation Exercise cart and checkout scenarios › Test Case 15: Place Order: Register before Checkout
+  [chromium] › ui-tests\checkout.spec.ts:87:7 › Automation Exercise cart and checkout scenarios › Test Case 16: Place Order: Login before Checkout
+  [chromium] › ui-tests\checkout.spec.ts:114:7 › Automation Exercise cart and checkout scenarios › Test Case 17: Remove Products From Cart
+  [chromium] › ui-tests\checkout.spec.ts:133:7 › Automation Exercise cart and checkout scenarios › Test Case 20: Search Products and Verify Cart After Login
+  [chromium] › ui-tests\checkout.spec.ts:180:7 › Automation Exercise cart and checkout scenarios › Test Case 23: Verify address details in checkout page
+  [chromium] › ui-tests\checkout.spec.ts:208:7 › Automation Exercise cart and checkout scenarios › Test Case 24: Download Invoice after purchase order
+  [chromium] › ui-tests\homepage.spec.ts:3:5 › homepage should open successfully
+  [chromium] › ui-tests\navigation-contact.spec.ts:5:7 › Automation Exercise navigation and footer scenarios › Test Case 6: Contact Us Form
+  [chromium] › ui-tests\navigation-contact.spec.ts:29:7 › Automation Exercise navigation and footer scenarios › Test Case 7: Verify Test Cases Page
+  [chromium] › ui-tests\navigation-contact.spec.ts:41:7 › Automation Exercise navigation and footer scenarios › Test Case 10: Verify Subscription in home page
+  [chromium] › ui-tests\navigation-contact.spec.ts:56:7 › Automation Exercise navigation and footer scenarios › Test Case 11: Verify Subscription in Cart page
+  [chromium] › ui-tests\navigation-contact.spec.ts:73:7 › Automation Exercise navigation and footer scenarios › Test Case 25: Verify Scroll Up using Arrow button and Scroll Down functionality
+  [chromium] › ui-tests\navigation-contact.spec.ts:88:7 › Automation Exercise navigation and footer scenarios › Test Case 26: Verify Scroll Up without Arrow button and Scroll Down functionality
+  [firefox] › ui-tests\auth-account.spec.ts:7:7 › Automation Exercise account and auth scenarios › Test Case 1: Register User
+  [firefox] › ui-tests\auth-account.spec.ts:21:7 › Automation Exercise account and auth scenarios › Test Case 2: Login User with correct email and password
+  [firefox] › ui-tests\auth-account.spec.ts:43:7 › Automation Exercise account and auth scenarios › Test Case 3: Login User with incorrect email and password
+  [firefox] › ui-tests\auth-account.spec.ts:63:7 › Automation Exercise account and auth scenarios › Test Case 4: Logout User
+  [firefox] › ui-tests\auth-account.spec.ts:87:7 › Automation Exercise account and auth scenarios › Test Case 5: Register User with existing email
+  [firefox] › ui-tests\catalog.spec.ts:5:7 › Automation Exercise catalog and product scenarios › Test Case 8: Verify All Products and product detail page
+  [firefox] › ui-tests\catalog.spec.ts:23:7 › Automation Exercise catalog and product scenarios › Test Case 9: Search Product
+  [firefox] › ui-tests\catalog.spec.ts:40:7 › Automation Exercise catalog and product scenarios › Test Case 12: Add Products in Cart
+  [firefox] › ui-tests\catalog.spec.ts:65:7 › Automation Exercise catalog and product scenarios › Test Case 13: Verify Product quantity in Cart
+  [firefox] › ui-tests\catalog.spec.ts:85:7 › Automation Exercise catalog and product scenarios › Test Case 18: View Category Products
+  [firefox] › ui-tests\catalog.spec.ts:106:7 › Automation Exercise catalog and product scenarios › Test Case 19: View & Cart Brand Products
+  [firefox] › ui-tests\catalog.spec.ts:129:7 › Automation Exercise catalog and product scenarios › Test Case 21: Add review on product
+  [firefox] › ui-tests\catalog.spec.ts:147:7 › Automation Exercise catalog and product scenarios › Test Case 22: Add to cart from Recommended items
+  [firefox] › ui-tests\checkout.spec.ts:10:7 › Automation Exercise cart and checkout scenarios › Test Case 14: Place Order: Register while Checkout
+  [firefox] › ui-tests\checkout.spec.ts:65:7 › Automation Exercise cart and checkout scenarios › Test Case 15: Place Order: Register before Checkout
+  [firefox] › ui-tests\checkout.spec.ts:87:7 › Automation Exercise cart and checkout scenarios › Test Case 16: Place Order: Login before Checkout
+  [firefox] › ui-tests\checkout.spec.ts:114:7 › Automation Exercise cart and checkout scenarios › Test Case 17: Remove Products From Cart
+  [firefox] › ui-tests\checkout.spec.ts:133:7 › Automation Exercise cart and checkout scenarios › Test Case 20: Search Products and Verify Cart After Login
+  [firefox] › ui-tests\checkout.spec.ts:180:7 › Automation Exercise cart and checkout scenarios › Test Case 23: Verify address details in checkout page
+  [firefox] › ui-tests\checkout.spec.ts:208:7 › Automation Exercise cart and checkout scenarios › Test Case 24: Download Invoice after purchase order
+  [firefox] › ui-tests\homepage.spec.ts:3:5 › homepage should open successfully
+  [firefox] › ui-tests\navigation-contact.spec.ts:5:7 › Automation Exercise navigation and footer scenarios › Test Case 6: Contact Us Form
+  [firefox] › ui-tests\navigation-contact.spec.ts:29:7 › Automation Exercise navigation and footer scenarios › Test Case 7: Verify Test Cases Page
+  [firefox] › ui-tests\navigation-contact.spec.ts:41:7 › Automation Exercise navigation and footer scenarios › Test Case 10: Verify Subscription in home page
+  [firefox] › ui-tests\navigation-contact.spec.ts:56:7 › Automation Exercise navigation and footer scenarios › Test Case 11: Verify Subscription in Cart page
+  [firefox] › ui-tests\navigation-contact.spec.ts:73:7 › Automation Exercise navigation and footer scenarios › Test Case 25: Verify Scroll Up using Arrow button and Scroll Down functionality
+  [firefox] › ui-tests\navigation-contact.spec.ts:88:7 › Automation Exercise navigation and footer scenarios › Test Case 26: Verify Scroll Up without Arrow button and Scroll Down functionality
+Total: 57 tests in 8 files
+list exit=0

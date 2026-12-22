@@ -1,0 +1,9 @@
+                             ^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+                             cwd,
+                             ^^^^
+                             startupinfo)
+                             ^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] The system cannot find the file specified
+[2026-12-21T13:58:46+00:00] Running: npx playwright test tests/api-tests
+system-python wrapper exit=1

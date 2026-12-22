@@ -2,8 +2,16 @@
 
 from __future__ import annotations
 
+import re
+
 from ..models.run_models import CollectedTestCase
 from ..utils.text_utils import keyword_hits
+
+
+ANSI_PATTERN = re.compile(r"\x1b\[[0-9;]*m")
+EXPECTED_LINE = re.compile(r"^\s*Expected[^\n:]*:", re.MULTILINE)
+RECEIVED_LINE = re.compile(r"^\s*Received[^\n:]*:", re.MULTILINE)
+MATCHER_LINE = re.compile(r"^(?:Error:\s*)?expect(?:\.soft|\.poll)?\([^)]*\)\.(?:not\.)?\w+\(", re.MULTILINE)
 
 
 class ScoringEngine:
@@ -52,5 +60,18 @@ class ScoringEngine:
             scores["setup/fixture issue"] += 2
         if "response code" in lower_text or "/api/" in lower_text:
             scores["network/API issue"] += 3
+
+        # Structural evidence beats keyword presence: a Playwright matcher failure prints the
+        # matcher line plus "Expected:"/"Received:" in the test's own error message. Without
+        # this, words like "api" in a project name or file path ("local-api",
+        # "cart-checkout-api.spec.ts") outvote a plain value mismatch.
+        error_message = ""
+        if test_case.final_result and test_case.final_result.error_message:
+            error_message = ANSI_PATTERN.sub("", test_case.final_result.error_message)
+        if MATCHER_LINE.search(error_message) and EXPECTED_LINE.search(error_message) and RECEIVED_LINE.search(error_message):
+            if "element(s) not found" in error_message:
+                scores["locator issue"] += 5
+            else:
+                scores["assertion mismatch"] += 5
 
         return scores

@@ -1,0 +1,4 @@
+Failure analysis report written to <tmp>\fail-analysis.md
+Machine-readable report written to <tmp>\fail-analysis.json
+Failure analyzer smoke test passed
+system-python smoke exit=0

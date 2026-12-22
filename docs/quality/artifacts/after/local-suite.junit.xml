@@ -1,0 +1,96 @@
+<testsuites id="" name="" tests="36" failures="0" skipped="0" errors="0" time="13.910924999999999">
+<testsuite name="api\cart-checkout-api.spec.ts" timestamp="2026-12-21T15:46:30.504Z" hostname="local-api" tests="11" failures="0" skipped="0" time="1.225" errors="0">
+<testcase name="Local shop cart and checkout API › adding a line prices it as unit price x quantity" classname="api\cart-checkout-api.spec.ts" time="0.114">
+</testcase>
+<testcase name="Local shop cart and checkout API › adding the same product twice accumulates the quantity" classname="api\cart-checkout-api.spec.ts" time="0.096">
+</testcase>
+<testcase name="Local shop cart and checkout API › accepts the quantity boundaries 1 and 99" classname="api\cart-checkout-api.spec.ts" time="0.105">
+</testcase>
+<testcase name="Local shop cart and checkout API › rejects out-of-range or non-integer quantities" classname="api\cart-checkout-api.spec.ts" time="0.185">
+</testcase>
+<testcase name="Local shop cart and checkout API › rejects unknown products and malformed bodies" classname="api\cart-checkout-api.spec.ts" time="0.112">
+</testcase>
+<testcase name="Local shop cart and checkout API › updating a line quantity reprices it" classname="api\cart-checkout-api.spec.ts" time="0.12">
+</testcase>
+<testcase name="Local shop cart and checkout API › removing a line deletes it and reprices the cart" classname="api\cart-checkout-api.spec.ts" time="0.142">
+</testcase>
+<testcase name="Local shop cart and checkout API › carts are isolated per client session" classname="api\cart-checkout-api.spec.ts" time="0.166">
+</testcase>
+<testcase name="Local shop cart and checkout API › checkout summary total equals sum of unit price x quantity" classname="api\cart-checkout-api.spec.ts" time="0.062">
+</testcase>
+<testcase name="Local shop cart and checkout API › checkout and order placement are refused for an empty cart (409)" classname="api\cart-checkout-api.spec.ts" time="0.027">
+</testcase>
+<testcase name="Local shop cart and checkout API › placing an order freezes the checkout total and empties the cart" classname="api\cart-checkout-api.spec.ts" time="0.096">
+</testcase>
+</testsuite>
+<testsuite name="api\catalog-contract.spec.ts" timestamp="2026-12-21T15:46:30.504Z" hostname="local-api" tests="7" failures="0" skipped="0" time="0.414" errors="0">
+<testcase name="Local shop catalog API contract › productsList returns the full synthetic catalog with a valid product contract" classname="api\catalog-contract.spec.ts" time="0.102">
+</testcase>
+<testcase name="Local shop catalog API contract › POST to productsList is rejected with responseCode 405" classname="api\catalog-contract.spec.ts" time="0.031">
+</testcase>
+<testcase name="Local shop catalog API contract › brandsList returns each brand once and rejects PUT with 405" classname="api\catalog-contract.spec.ts" time="0.044">
+</testcase>
+<testcase name="Local shop catalog API contract › searchProduct returns only products matching the term" classname="api\catalog-contract.spec.ts" time="0.093">
+</testcase>
+<testcase name="Local shop catalog API contract › searchProduct without search_product answers responseCode 400" classname="api\catalog-contract.spec.ts" time="0.046">
+</testcase>
+<testcase name="Local shop catalog API contract › product details endpoint returns 200 for a known id, 404 for unknown and 400 for a malformed id" classname="api\catalog-contract.spec.ts" time="0.059">
+</testcase>
+<testcase name="Local shop catalog API contract › unknown API routes and unsupported methods answer JSON errors" classname="api\catalog-contract.spec.ts" time="0.039">
+</testcase>
+</testsuite>
+<testsuite name="integration\catalog-api-ui.spec.ts" timestamp="2026-12-21T15:46:30.504Z" hostname="local-chromium" tests="4" failures="0" skipped="0" time="6.045" errors="0">
+<testcase name="Local shop API-to-UI consistency › every API product is listed in the UI catalog with the same price" classname="integration\catalog-api-ui.spec.ts" time="1.408">
+</testcase>
+<testcase name="Local shop API-to-UI consistency › UI search shows exactly the API search results" classname="integration\catalog-api-ui.spec.ts" time="1.614">
+</testcase>
+<testcase name="Local shop API-to-UI consistency › items added through the API appear in the UI cart with correct line totals" classname="integration\catalog-api-ui.spec.ts" time="1.49">
+</testcase>
+<testcase name="Local shop API-to-UI consistency › quantity chosen in the UI is what the cart API stores" classname="integration\catalog-api-ui.spec.ts" time="1.533">
+</testcase>
+</testsuite>
+<testsuite name="integration\egress-guard.spec.ts" timestamp="2026-12-21T15:46:30.504Z" hostname="local-chromium" tests="4" failures="0" skipped="0" time="3.369" errors="0">
+<testcase name="Local shop egress guard › API request context refuses another loopback port and a split-literal URL" classname="integration\egress-guard.spec.ts" time="0.067">
+</testcase>
+<testcase name="Local shop egress guard › harness-only /__fixture endpoints are refused to page.request and the browser" classname="integration\egress-guard.spec.ts" time="0.907">
+</testcase>
+<testcase name="Local shop egress guard › browser requests to another origin are aborted and recorded" classname="integration\egress-guard.spec.ts" time="0.974">
+</testcase>
+<testcase name="Local shop egress guard › the public surface stays reachable" classname="integration\egress-guard.spec.ts" time="1.421">
+</testcase>
+</testsuite>
+<testsuite name="ui\cart-checkout-ui.spec.ts" timestamp="2026-12-21T15:46:30.504Z" hostname="local-chromium" tests="5" failures="0" skipped="0" time="4.475" errors="0">
+<testcase name="Local shop cart and checkout UI › cart shows unit price, quantity and line total for each product" classname="ui\cart-checkout-ui.spec.ts" time="1.681">
+</testcase>
+<testcase name="Local shop cart and checkout UI › checkout page total amount equals sum of cart line totals" classname="ui\cart-checkout-ui.spec.ts" time="1.128">
+</testcase>
+<testcase name="Local shop cart and checkout UI › removing a product in the UI updates the cart" classname="ui\cart-checkout-ui.spec.ts" time="0.715">
+</testcase>
+<testcase name="Local shop cart and checkout UI › invalid quantity is rejected in the UI and the cart stays empty" classname="ui\cart-checkout-ui.spec.ts" time="0.372">
+</testcase>
+<testcase name="Local shop cart and checkout UI › placing an order shows a confirmation with the checkout total" classname="ui\cart-checkout-ui.spec.ts" time="0.579">
+</testcase>
+</testsuite>
+<testsuite name="ui\catalog-ui.spec.ts" timestamp="2026-12-21T15:46:30.504Z" hostname="local-chromium" tests="3" failures="0" skipped="0" time="1.425" errors="0">
+<testcase name="Local shop catalog UI › product detail page shows the API name, price and brand" classname="ui\catalog-ui.spec.ts" time="0.578">
+</testcase>
+<testcase name="Local shop catalog UI › brand filter lists only products of that brand" classname="ui\catalog-ui.spec.ts" time="0.537">
+</testcase>
+<testcase name="Local shop catalog UI › unknown product page answers 404" classname="ui\catalog-ui.spec.ts" time="0.31">
+</testcase>
+</testsuite>
+<testsuite name="ui\navigation-recovery.spec.ts" timestamp="2026-12-21T15:46:30.504Z" hostname="local-chromium" tests="2" failures="0" skipped="0" time="16.435" errors="0">
+<testcase name="Navigation recovery › is off in the local lane: landing on the wrong page fails" classname="ui\navigation-recovery.spec.ts" time="8.179">
+</testcase>
+<testcase name="Navigation recovery › when enabled (live lane), it masks the wrong page and leaves an annotation" classname="ui\navigation-recovery.spec.ts" time="8.256">
+<properties>
+<property name="navigation-recovery" value="ProductDetailPage: landed on /; navigated to /product_details/1">
+</property>
+</properties>
+<system-err>
+<![CDATA[[navigation-recovery] ProductDetailPage: landed on /; navigated to /product_details/1
+]]>
+</system-err>
+</testcase>
+</testsuite>
+</testsuites>

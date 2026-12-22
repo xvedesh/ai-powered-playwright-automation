@@ -1,0 +1,20 @@
+# Regression proof: new analyzer unit tests run against the BASELINE scoring_engine.py (db74b35)
+# command: python -m unittest discover -s agents/failure_agent/tests -t .
+..F
+======================================================================
+FAIL: test_value_mismatch_in_api_project_is_an_assertion_mismatch (agents.failure_agent.tests.test_scoring_engine.ScoringEngineTest.test_value_mismatch_in_api_project_is_an_assertion_mismatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>\agents\failure_agent\tests\test_scoring_engine.py", line 60, in test_value_mismatch_in_api_project_is_an_assertion_mismatch
+    self.assertEqual(self._primary(_case(VALUE_MISMATCH), extra_text=log), "assertion mismatch")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'network/API issue' != 'assertion mismatch'
+- network/API issue
++ assertion mismatch
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+FAILED (failures=1)
+# unittest exit code: 1 (the sed pipeline above masked it; FAILED line is authoritative)

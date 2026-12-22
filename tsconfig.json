@@ -25,5 +25,6 @@
       "@tests/*": ["tests/*"]
     }
   },
-  "include": ["src", "tests", "test-data", "playwright.config.ts"]
+  "include": ["src", "tests", "test-data", "ai-verification", "playwright.config.ts", "playwright.local.config.ts", "playwright.verify.config.ts"],
+  "exclude": ["node_modules", "ai-verification/candidates/generated", "ai-verification/reports"]
 }

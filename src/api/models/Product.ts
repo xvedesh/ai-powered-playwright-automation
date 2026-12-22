@@ -15,3 +15,13 @@ export type ProductsResponse = {
   responseCode: number;
   products: Product[];
 };
+
+export type Brand = {
+  id: number;
+  brand: string;
+};
+
+export type BrandsResponse = {
+  responseCode: number;
+  brands: Brand[];
+};
